@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장바구니 · 다나와 PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 0 18px;flex-wrap:wrap}
+.ttl h1{margin:0;font-size:clamp(24px,2.6vw,30px);letter-spacing:-.02em}
+.ttl h1 small{font-size:16px;color:var(--mute);font-weight:500;margin-left:8px}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+.items{display:flex;flex-direction:column;gap:14px}
+.item{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:18px;border:1.5px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.item:hover{border-color:#cfd6dc}
+.item.on{border-color:var(--lime);box-shadow:0 0 0 3px rgba(103,202,27,.15)}
+.item .thumbimg{border-radius:14px}
+.item .hd2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .cat{font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--tint);border-radius:6px;padding:2px 8px}
+.item h2{font-size:18px;margin:8px 0 10px;letter-spacing:-.01em;line-height:1.35}
+.item h2 a{text-decoration:none}.item h2 a:hover{text-decoration:underline}
+.item dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:14px}
+.item dt{color:var(--mute)}.item dd{margin:0;font-weight:600}
+.item .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
+.item .via{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.item .via b{color:var(--ink)}
+.item .via .pr{font-size:17px;font-weight:800;color:var(--ink);margin-left:6px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:34px;height:34px;border:0;background:#fff;font-weight:800;color:var(--sub)}
+.qty button:hover{background:var(--field)}
+.qty span{min-width:30px;text-align:center;font-weight:700}
+.rm{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 6px;border-radius:8px}
+.rm:hover{background:var(--field);color:var(--warn)}
+.buy{margin-top:4px;width:100%;height:60px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.buy span{font-weight:500;opacity:.85;font-size:15px}
+
+.side{position:sticky;top:84px;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.side h3{margin:0;font-size:18px;padding:18px 20px 4px}
+.side .sd{margin:0 20px 12px;color:var(--sub);font-size:13.5px}
+.quick{display:flex;gap:6px;padding:0 20px 14px;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;height:34px;padding:0 12px;font-size:13px;font-weight:700;color:var(--sub)}
+.quick button:hover{border-color:var(--lime);color:var(--ink2);background:var(--tint)}
+.tabs{display:flex;gap:6px;padding:0 20px 12px;overflow:auto}
+.tabs button{border:0;background:var(--field);border-radius:10px;height:34px;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--sub);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.opts{max-height:min(56vh,520px);overflow:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+.so{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;background:#fff}
+.so:hover{border-color:#cfd6dc}
+.so[aria-checked=true]{border-color:var(--lime);background:var(--tint)}
+.so .rd{width:18px;height:18px;border-radius:50%;border:2px solid #c3cad1;grid-row:1/span 2}
+.so[aria-checked=true] .rd{border:5px solid var(--lime);background:#fff}
+.so b{font-size:15px}
+.so .pr{font-weight:800;font-size:15.5px;text-align:right}
+.so .meta{grid-column:2/4;font-size:12.5px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.so .meta .badge{font-size:11px}
+.sum{border-top:1px solid var(--line);padding:16px 20px 18px;background:#fbfcfd}
+.sum div{display:flex;justify-content:space-between;font-size:14.5px;color:var(--sub);margin:3px 0}
+.sum div.tot{color:var(--ink);font-weight:800;font-size:18px;margin-top:10px}
+.empty{text-align:center;padding:80px 20px;color:var(--sub)}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:8px}
+.empty .cta{margin-top:20px;display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:900px){.cart{grid-template-columns:1fr}.side{position:static}.item{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body>
+<div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입이에요. 실제 결제는 이뤄지지 않아요.</div>
+<header><div class="wrap hd">
+  <a class="back" href="explore.html" aria-label="쇼핑 계속하기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></a>
+  <a class="logo" href="index.html"><img src="media/danawa-logo.png" alt="danawa"><span>장바구니</span></a>
+  <div class="sp"></div>
+  <div class="steps-bar"><span class="on"><i>1</i>장바구니</span><span class="ar">›</span><span><i>2</i>주문·결제</span><span class="ar">›</span><span><i>3</i>완료</span></div>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<script src="data.js"></script>
+<script>
+{
+const D=DNW,$=id=>document.getElementById(id),won=D.won;
+let cart=D.store.cart().filter(x=>D.byId(x.id));
+let act=cart[0]?cart[0].id:null;
+const keySpecs=p=>Object.entries(p.sp).slice(0,4);
+const sellerOf=it=>{const L=D.sellers(D.byId(it.id));return L.find(s=>s.sid===it.sid)||D.picks(D.byId(it.id)).best};
+function totals(){
+  let goods=0,fee=0;
+  cart.forEach(it=>{const s=sellerOf(it);goods+=s.price*it.qty;fee+=s.fee});
+  return {goods,fee,total:goods+fee};
+}
+function save(){D.store.setCart(cart)}
+function render(){
+  if(!cart.length){
+    $("main").innerHTML=`<div class="empty"><b>장바구니가 비어 있어요</b>구성하기로 조건을 고르거나 전체 상품에서 담아보세요.<br><a class="cta" href="index.html">구성하러 가기</a></div>`;return;
+  }
+  const T=totals();
+  $("main").innerHTML=`
+  <div class="ttl"><h1>장바구니<small>${cart.reduce((a,x)=>a+x.qty,0)}개 상품</small></h1></div>
+  <div class="cart">
+    <div class="items">
+      ${cart.map(it=>{const p=D.byId(it.id),s=sellerOf(it);return `
+      <article class="item ${it.id===act?"on":""}" data-item="${it.id}">
+        <div class="thumbimg">${D.thumb(p)}</div>
+        <div>
+          <div class="hd2"><span class="cat">${D.catName(p)}</span><button class="rm" data-rm="${it.id}">삭제</button></div>
+          <h2><a href="product.html?id=${p.id}">${p.name}</a></h2>
+          <dl>${keySpecs(p).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+          <div class="ft">
+            <span class="via">${D.sellerMark(s,"s")} <b>${s.name}</b> · ${D.arrive(s.days)}<span class="pr">${won(s.price*it.qty+s.fee)}원</span></span>
+            <span class="qty"><button data-q="-1" data-id="${it.id}" aria-label="수량 빼기">−</button><span>${it.qty}</span><button data-q="1" data-id="${it.id}" aria-label="수량 더하기">+</button></span>
+          </div>
+        </div>
+      </article>`}).join("")}
+      <button class="cta buy" id="buy">${won(T.total)}원 구매하기 <span>· ${cart.length}개 상품</span></button>
+    </div>
+    <aside class="side" aria-label="구매처 선택">
+      <h3>구매처 선택</h3>
+      <p class="sd">상품마다 어디서 살지 고를 수 있어요. AI가 기준별 1위를 표시해뒀어요.</p>
+      <div class="quick"><button data-all="low">모두 최저가로</button><button data-all="fast">모두 빠른 배송으로</button><button data-all="trust">모두 신뢰도 높은 곳으로</button></div>
+      ${cart.length>1?`<div class="tabs">${cart.map(it=>`<button data-tab="${it.id}" aria-pressed="${it.id===act}">${D.byId(it.id).name}</button>`).join("")}</div>`:""}
+      <div class="opts" role="radiogroup" aria-label="판매처">${opts()}</div>
+      <div class="sum"><div><span>상품 금액</span><span>${won(T.goods)}원</span></div><div><span>배송비</span><span>${T.fee?won(T.fee)+"원":"무료"}</span></div><div class="tot"><span>결제 예정 금액</span><span>${won(T.total)}원</span></div></div>
+    </aside>
+  </div>`;
+}
+function opts(){
+  const it=cart.find(x=>x.id===act)||cart[0];const p=D.byId(it.id),L=D.sellers(p),K=D.picks(p);
+  return L.map(s=>`<button class="so" role="radio" aria-checked="${s.sid===sellerOf(it).sid}" data-sid="${s.sid}">
+    <span class="rd"></span><b class="sname">${D.sellerMark(s,"s")}${s.name}</b><span class="pr">${won(s.total)}원</span>
+    <span class="meta">${s===K.best?`<span class="badge b-best">AI 추천</span>`:""}${s===K.low?`<span class="badge b-low">최저가</span>`:""}${s===K.fast?`<span class="badge b-fast">가장 빠름</span>`:""}${s===K.trust?`<span class="badge b-trust">신뢰도 1위</span>`:""}<span>${D.arrive(s.days)}</span><span>구매 ${won(s.buyers)}명</span><span>★ ${s.rating}</span></span>
+  </button>`).join("");
+}
+document.addEventListener("click",e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){cart=cart.filter(x=>x.id!==rm.dataset.rm);if(act===rm.dataset.rm)act=cart[0]&&cart[0].id;save();render();return}
+  const q=e.target.closest("[data-q]");if(q){const it=cart.find(x=>x.id===q.dataset.id);it.qty=Math.max(1,Math.min(9,it.qty+ +q.dataset.q));save();render();return}
+  if(e.target.closest("a"))return;
+  const tb=e.target.closest("[data-tab]");if(tb){act=tb.dataset.tab;render();return}
+  const so=e.target.closest("[data-sid]");if(so){const it=cart.find(x=>x.id===act)||cart[0];it.sid=so.dataset.sid;save();render();return}
+  const al=e.target.closest("[data-all]");if(al){cart.forEach(it=>{it.sid=D.picks(D.byId(it.id))[al.dataset.all].sid});save();render();return}
+  const card=e.target.closest("[data-item]");if(card){act=card.dataset.item;render();return}
+  if(e.target.closest("#buy")){cart.forEach(it=>{it.sid=sellerOf(it).sid});save();location.href="checkout.html"}
+});
+cart.forEach(it=>{if(!D.sellers(D.byId(it.id)).some(s=>s.sid===it.sid))it.sid=D.picks(D.byId(it.id)).best.sid});save();
+render();
+}
+</script>
+</body>
+</html>

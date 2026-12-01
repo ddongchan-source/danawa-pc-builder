@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다나와 PC 구성하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#e5e8eb;--field:#f2f4f6;
+--lime:#67ca1b;--fill:#4aa812;--tint:#eef8e5;--ink2:#367f0a;--logo:#424242}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--lime) 60%,transparent);outline-offset:3px}
+.view{display:none;min-height:100%}
+.view.on{display:flex}
+.note{position:fixed;left:0;right:0;bottom:0;font-size:12px;color:var(--mute);text-align:center;padding:6px 16px;pointer-events:none}
+
+/* home */
+.home{flex-direction:column;align-items:center;justify-content:center;padding:40px 16px 70px;gap:40px;position:relative}
+.brand{position:absolute;top:22px;left:max(20px,3vw);display:flex;align-items:center;gap:10px;font-weight:800;color:var(--logo);font-size:15px;text-decoration:none}
+.brand img{height:26px;display:block}
+.brand span{border-left:1px solid var(--line);padding-left:10px}
+.home h1{margin:0;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;font-weight:800;text-align:center;opacity:0;transform:translateY(8px);animation:up .6s .1s forwards}
+.home p.lead{margin:-26px 0 0;color:var(--sub);text-align:center;opacity:0;animation:up .6s .2s forwards}
+.cats{display:grid;grid-template-columns:repeat(4,auto);gap:clamp(20px,4vw,48px)}
+.cats.two{grid-template-columns:repeat(2,auto)}
+.cat{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0;opacity:0;transform:translateY(12px);animation:up .6s forwards}
+.cat:nth-child(1){animation-delay:.25s}.cat:nth-child(2){animation-delay:.33s}.cat:nth-child(3){animation-delay:.41s}.cat:nth-child(4){animation-delay:.49s}
+.ring{position:relative;width:clamp(170px,18vw,240px);aspect-ratio:4/3;display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}
+.ring img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 16px rgba(0,0,0,.10))}
+.cat:hover .ring,.cat:focus-visible .ring{transform:translateY(-8px) scale(1.04)}
+.cat b{position:relative}.cat b::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:3px;border-radius:2px;background:var(--lime);transform:scaleX(0);transition:transform .25s}
+.cat:hover b::after,.cat:focus-visible b::after{transform:scaleX(1)}
+.cat b{font-size:17px;font-weight:700}
+.cat small{font-size:12.5px;color:var(--mute);margin-top:-10px}
+.textlink{color:var(--sub);font-size:14px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--line);opacity:0;animation:up .6s .6s forwards}
+.textlink:hover{color:var(--ink2);border-color:var(--lime)}
+.backlink{position:absolute;top:18px;left:max(16px,2vw);border:0;background:none;display:flex;align-items:center;gap:6px;color:var(--sub);font-weight:500;height:44px;padding:0 10px;border-radius:12px}
+.backlink:hover{background:var(--field)}
+@keyframes up{to{opacity:1;transform:none}}
+
+/* builder */
+#build{flex-direction:column;height:100%}
+.top{display:flex;align-items:center;gap:8px;height:64px;padding:0 max(16px,2vw);border-bottom:1px solid var(--line);flex:none}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--sub)}
+.ib:hover{background:var(--field)}
+.top img{height:20px}
+.top h2{margin:0 0 0 6px;font-size:18px;font-weight:800;flex:1}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;height:40px;padding:0 14px;font-size:14px;font-weight:500;color:var(--sub);visibility:hidden}
+.done .ghost{visibility:visible}
+.body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 0px;transition:grid-template-columns .55s cubic-bezier(.2,.8,.2,1);min-height:0}
+.done .body{grid-template-columns:minmax(0,1fr) min(440px,42vw)}
+.stagewrap{position:relative;display:grid;place-items:center;padding:16px;min-height:0;overflow:hidden}
+.stage{--ar:1;position:relative;aspect-ratio:var(--ar);width:min(100%,calc((100vh - 112px)*var(--ar)));max-width:1100px;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 96%,transparent);
+ -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 96%,transparent);mask-composite:intersect}
+.stage video,.stage .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s}
+.stage .back{opacity:0}
+.done .stage .back{opacity:1}
+.done .stage video{opacity:0}
+.veil{position:absolute;inset:0;background:rgba(255,255,255,.66);opacity:0;transition:opacity .25s;pointer-events:none}
+.stage.focus .veil{opacity:1}
+.stage.sel:not(.focus) .veil{opacity:.5}
+.parts{position:absolute;inset:0;pointer-events:none;display:none}
+.done .parts{display:block}
+.part{position:absolute;opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1.2),opacity .22s,filter .22s;transform-origin:center;will-change:transform}
+.part img{display:block;width:100%;height:100%}
+.part.act{opacity:1;filter:drop-shadow(0 0 1.5px #b6ff6a) drop-shadow(0 0 2px #7ee32b) drop-shadow(0 0 10px rgba(118,230,40,.95)) drop-shadow(0 0 26px rgba(103,202,27,.75));animation:actPulse 1.6s ease-in-out infinite}
+@keyframes actPulse{50%{filter:drop-shadow(0 0 1.5px #c8ff85) drop-shadow(0 0 3px #8cf038) drop-shadow(0 0 16px rgba(130,240,50,1)) drop-shadow(0 0 36px rgba(103,202,27,.85))}}
+.cta.partial{background:var(--ink)}
+.stage.focus .part.act{opacity:0}
+.stage.focus .part.hov{opacity:1;transform:scale(1.06);filter:drop-shadow(0 12px 22px rgba(20,40,10,.22))}
+.stage.hand{cursor:pointer}
+.hint{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:10px 18px;white-space:nowrap;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:bob 1.6s ease-in-out infinite}
+.hint i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(103,202,27,.7);animation:ping 1.6s infinite}
+.playing .hint,.done .hint{display:none}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(103,202,27,0)}100%{box-shadow:0 0 0 0 rgba(103,202,27,0)}}
+.chip{position:absolute;transform:translateY(-50%);font-size:12.5px;font-weight:700;background:#fff;border:1.5px solid var(--lime);color:var(--ink2);border-radius:999px;padding:3px 10px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 12px rgba(30,60,10,.1);z-index:3}
+.chip.on{opacity:1}
+.chip.l{transform:translate(-100%,-50%)}
+.chip.c{transform:translate(-50%,-50%)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:5px 10px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .15s;z-index:4}
+.tip.on{opacity:1}
+
+/* panel */
+.panel{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#fff}
+.ph{padding:22px 24px 10px;flex:none}
+.ph h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.ph p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.prog{height:6px;background:var(--field);border-radius:6px;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--lime);border-radius:6px;transition:width .35s}
+.steps{flex:1;overflow:auto;overflow-x:hidden;padding:8px 22px 18px;display:grid;align-content:start}
+.pane{grid-area:1/1;min-width:0}
+.pane.in-r{animation:inR .36s .12s cubic-bezier(.2,.8,.2,1) both}
+.pane.in-l{animation:inL .36s .12s cubic-bezier(.2,.8,.2,1) both}
+.pane.out-l{animation:outL .16s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.pane.out-r{animation:outR .16s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.pane.fade{animation:fadeIn .3s ease both}
+@keyframes inR{from{opacity:0;transform:translateX(40px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes outL{to{opacity:0;transform:translateX(-40px)}}
+@keyframes outR{to{opacity:0;transform:translateX(40px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+.pchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);background:var(--tint);border-radius:999px;padding:4px 11px 4px 9px}
+.pchip i{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.pane .opts .opt{animation:fadeIn .4s .14s cubic-bezier(.2,.8,.2,1) both}
+.pane .opts .opt:nth-child(2){animation-delay:.18s}.pane .opts .opt:nth-child(3){animation-delay:.22s}.pane .opts .opt:nth-child(4){animation-delay:.26s}
+.phrow{display:flex;align-items:center;gap:8px;min-height:34px}
+.phrow .pback{border:0;background:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--sub);margin-left:-8px}
+.phrow .pback:hover{background:var(--field)}
+.phrow .pback[hidden]{display:none}
+.phrow h3{flex:1}
+.phrow .cnt{font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.phrow .cnt b{color:var(--ink)}
+.dn h4{margin:14px 0 4px;font-size:22px;letter-spacing:-.02em}
+.dn p{margin:0 0 16px;color:var(--sub);font-size:14px}
+.dl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dl button{border:0;border-top:1px solid var(--line);background:#fff;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 16px;text-align:left}
+.dl button:first-child{border-top:0}
+.dl button:hover{background:var(--field)}
+.dl .k{font-size:13.5px;color:var(--mute);white-space:nowrap}
+.dl .v{font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl .e{font-size:12.5px;color:var(--ink2);font-weight:700}
+.q{margin:14px 0 8px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.why{margin:0 0 14px;font-size:13.5px;color:var(--sub);background:var(--field);border-radius:10px;padding:8px 12px;line-height:1.5}
+.why b{color:var(--ink)}
+.opts{display:grid;gap:8px;padding:0 0 18px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 16px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;text-align:left;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover{border-color:#bcd3a6}
+.opt:active{transform:scale(.99)}
+.opt[aria-pressed=true]{border-color:var(--lime);background:var(--tint)}
+.opt .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opt b{font-size:15.5px}
+.opt .term{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--field);border-radius:6px;padding:1px 7px;font-style:normal}
+.opt[aria-pressed=true] .term{background:#fff;color:var(--ink2)}
+.opt span.d{grid-column:1;font-size:13.5px;color:var(--sub);line-height:1.45}
+.opt em{grid-row:1/span 2;grid-column:2;align-self:center;font-style:normal;font-weight:700;font-size:14.5px;white-space:nowrap;color:var(--sub)}
+.opt[aria-pressed=true] em{color:var(--ink2)}
+.pf{border-top:1px solid var(--line);padding:16px 24px 20px;flex:none;background:#fff}
+.tot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;position:relative}
+.tot small{color:var(--sub);font-size:14px;padding-bottom:6px}
+.price{font-size:30px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:baseline;line-height:1}
+.roll{display:inline-flex;height:1.15em;overflow:hidden;font-variant-numeric:tabular-nums}
+.roll .d{display:inline-block;height:1.15em;overflow:hidden}
+.roll .col{display:flex;flex-direction:column;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.roll .col span,.roll .s{display:block;height:1.15em;line-height:1.15em}
+.price .won{font-size:20px;margin-left:2px}
+.delta{position:absolute;right:0;top:-6px;font-size:14px;font-weight:800;color:var(--ink2);background:var(--tint);border-radius:8px;padding:2px 8px;opacity:0;pointer-events:none}
+.delta.go{animation:dl 1.1s ease-out}
+.delta.neg{color:#d22030;background:#ffeef0}
+@keyframes dl{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.cta{margin-top:14px;width:100%;border:0;background:var(--fill);color:#fff;font-weight:700;border-radius:14px;height:54px;font-size:17px}
+.cta:disabled{background:var(--field);color:var(--mute);cursor:default}
+.cta:not(:disabled):hover{filter:brightness(.94)}
+@media(max-width:860px){
+  #build{height:auto}
+  .body,.done .body{grid-template-columns:1fr}
+  .panel{border-left:0;border-top:1px solid var(--line);display:none}
+  .done .panel{display:flex}
+  .steps{overflow:visible}
+  .pf{position:sticky;bottom:0}
+  .stage{width:min(100%,620px)}
+  .cats{grid-template-columns:repeat(2,auto)}
+  .brand{position:static}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.home h1,.home p.lead,.cat,.textlink{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<section class="view home on" id="home">
+  <a class="brand" href="#" aria-label="다나와"><img src="media/danawa-logo.png" alt="danawa"><span>PC 구성하기</span></a>
+  <h1>어떤 제품을 찾고 계신가요?</h1>
+  <p class="lead">제품을 눌러 직접 분해해 보고, 부품마다 필요한 만큼만 골라보세요.</p>
+  <div class="cats">
+    <button class="cat" data-go="pc"><div class="ring"><img src="media/nk_pc.png" alt=""></div><b>조립 PC</b></button>
+    <button class="cat" data-go="laptop"><div class="ring"><img src="media/nk_laptop.png" alt=""></div><b>노트북</b></button>
+    <button class="cat" data-go="monitor"><div class="ring"><img src="media/nk_monitor.png" alt=""></div><b>모니터</b></button>
+    <button class="cat" data-go="periph"><div class="ring"><img src="media/nk_periph.png" alt=""></div><b>주변기기</b><small>키보드 · 마우스</small></button>
+  </div>
+  <a class="textlink" href="explore.html?cat=all">구성 없이 전체 제품 보기</a>
+</section>
+
+<section class="view home" id="periph">
+  <button class="backlink" data-back="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg>처음으로</button>
+  <h1>어떤 주변기기를 구성할까요?</h1>
+  <p class="lead">키보드와 마우스는 따로 분해해서 골라볼 수 있어요.</p>
+  <div class="cats two">
+    <button class="cat" data-go="keyboard"><div class="ring"><img src="media/nk_keyboard.png" alt=""></div><b>키보드</b></button>
+    <button class="cat" data-go="mouse"><div class="ring"><img src="media/nk_mouse.png" alt=""></div><b>마우스</b></button>
+  </div>
+</section>
+
+<section class="view" id="build">
+  <div class="top">
+    <button class="ib" id="back-btn" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></button>
+    <img src="media/danawa-logo.png" alt="danawa">
+    <h2 id="btitle">구성하기</h2>
+    <button class="ghost" id="again">다시 조립하기</button>
+    <a class="ib" href="cart.html" aria-label="장바구니" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></a>
+  </div>
+  <div class="body">
+    <div class="stagewrap">
+      <div class="stage hand" id="stage">
+        <video id="vid" muted playsinline preload="auto" disablepictureinpicture></video>
+        <img class="back" id="back" alt="">
+        <div class="veil"></div>
+        <div class="parts" id="parts"></div>
+        <div class="tip" id="tip"></div>
+        <div class="hint" id="hint"><i></i><span id="hintt">눌러서 분해해 보세요</span></div>
+      </div>
+    </div>
+    <aside class="panel" aria-label="구성 선택">
+      <div class="ph">
+        <div class="phrow"><button class="pback" id="pback" aria-label="이전 질문" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></button><h3 id="ptitle">내 구성</h3><span class="cnt" id="cnt"></span></div>
+        <p id="psub">하나씩 골라주세요. 부품을 눌러도 그 질문으로 바로 가요.</p>
+        <div class="prog"><i id="prog"></i></div>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="pf">
+        <div class="tot"><small>예상 가격</small><div class="price"><span class="roll" id="roll"></span><span class="won">원</span></div><span class="delta" id="delta"></span></div>
+        <button class="cta" id="go" disabled>조건에 맞는 제품 보기</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입 · 가격과 사양은 예시 값이에요</div>
+
+<script>
+{
+/* =========================================================
+   카테고리 설정
+   parts: 마지막 프레임 기준 % 좌표 (l,t,w,h) + 선택 칩 위치(cx,cy,side: r|l|c)
+   steps: 질문 · 쉬운 설명(why) · 선택지(t 쉬운 이름, term 전문 용어, d 설명, p 추가금)
+   ========================================================= */
+const budget=(man,b)=>{for(const r of b){const [lo,hi]=r.split("-").map(Number);if(man<=hi)return r}return b[b.length-1]};
+const C={
+laptop:{name:"노트북",obj:"노트북을",ar:1170/1080,dir:"laptop",base:890000,
+ parts:[
+  {id:"cover",name:"하판·색상",l:14.615,t:68.241,w:70.256,h:30.648,cx:85.6,cy:84,side:"r"},
+  {id:"battery",name:"배터리",l:27.009,t:68.148,w:53.59,h:15.833,cx:81.4,cy:72,side:"r"},
+  {id:"ram",name:"메모리",l:34.957,t:65.37,w:21.709,h:8.519,cx:34.2,cy:69.6,side:"l"},
+  {id:"ssd",name:"저장 공간",l:55.214,t:63.148,w:19.487,h:6.852,cx:75.5,cy:66.4,side:"r"},
+  {id:"board",name:"성능 (CPU·그래픽)",l:18.803,t:54.074,w:57.949,h:15,cx:77.6,cy:60.5,side:"r"},
+  {id:"cooling",name:"쿨링",l:19.231,t:45.463,w:55.043,h:12.87,cx:75,cy:50.5,side:"r"},
+  {id:"deck",name:"키보드",l:17.265,t:35.37,w:67.949,h:14.444,cx:86,cy:41,side:"r"},
+  {id:"display",name:"화면",l:8.974,t:3.148,w:51.709,h:36.944,cx:61.5,cy:18,side:"r"}],
+ hit:["ssd","ram","battery","display","deck","cooling","board","cover"],
+ steps:[
+  {id:"board",q:"어떤 작업까지 하실 건가요?",why:"<b>CPU</b>는 계산을, <b>그래픽카드(GPU)</b>는 게임과 영상 화면을 담당해요. 하는 일만 고르면 맞는 조합으로 넣어드려요.",o:[
+   {t:"문서·인강·유튜브",term:"내장 그래픽",d:"코어 울트라5 · 가볍고 배터리가 오래가요",p:0,use:"office",short:"사무·학업"},
+   {t:"사진·영상 편집",term:"RTX 5050",d:"라이젠 AI 7 · 프리미어, 포토샵이 끊기지 않아요",p:420000,use:"video",short:"영상 편집용"},
+   {t:"롤·발로란트·배그",term:"RTX 5060",d:"코어 울트라7 · 인기 게임을 높은 옵션으로",p:650000,use:"game",short:"게이밍"},
+   {t:"최신 대작 게임·3D",term:"RTX 5070 Ti",d:"코어 울트라9 · 고옵션 게임과 렌더링까지",p:1250000,use:"game",short:"고사양 게이밍"}]},
+  {id:"display",q:"어떤 화면이 필요하세요?",why:"<b>QHD</b>는 FHD보다 글자가 선명하고, <b>Hz</b>는 1초에 화면이 바뀌는 횟수라 높을수록 부드러워요.",o:[
+   {t:"15.6인치 · 기본 선명도",term:"FHD 144Hz",d:"가장 많이 쓰는 화면, 움직임도 부드러워요",p:0,res:"FHD",hz:144,ls:"15-16",short:"FHD 144Hz"},
+   {t:"16인치 · 더 선명하게",term:"QHD+ 165Hz",d:"글자가 또렷하고 작업 공간이 넓어요",p:190000,res:"QHD",hz:165,ls:"15-16",short:"QHD+ 165Hz"},
+   {t:"16인치 · 진한 색감",term:"OLED 240Hz",d:"검은색이 진하고 색이 정확해요",p:450000,res:"QHD",hz:240,ls:"15-16",short:"OLED 240Hz"},
+   {t:"18인치 · 데스크톱처럼 크게",term:"QHD+ 240Hz",d:"화면이 크지만 무거워져요",p:620000,res:"QHD",hz:240,ls:"17-19",short:"18인치"}]},
+  {id:"ram",q:"동시 작업에 필요한 메모리의 용량을 선택해주세요.",why:"<b>메모리(RAM)</b>는 책상 넓이와 같아요. 넓을수록 여러 프로그램을 한꺼번에 펼쳐둘 수 있어요.",o:[
+   {t:"인터넷 탭 여러 개와 문서",term:"16GB",d:"일상 작업엔 충분해요",p:0,short:"16GB"},
+   {t:"게임하면서 디스코드·방송",term:"32GB",d:"요즘 게이밍 노트북 기본",p:120000,short:"32GB"},
+   {t:"4K 영상 편집·3D",term:"64GB",d:"무거운 작업도 버벅이지 않아요",p:360000,short:"64GB"}]},
+  {id:"ssd",q:"파일을 얼마나 저장하세요?",why:"<b>SSD</b>는 파일을 담는 서랍이에요. 게임 하나가 보통 50~150GB를 차지해요.",o:[
+   {t:"문서와 사진 위주",term:"512GB",d:"",p:0,short:"512GB"},
+   {t:"게임 몇 개와 작업 파일",term:"1TB",d:"",p:80000,short:"1TB"},
+   {t:"대용량 게임·영상 원본",term:"2TB",d:"",p:210000,short:"2TB"}]},
+  {id:"cooling",q:"얼마나 시원하고 조용해야 하나요?",why:"열이 잘 빠져야 게임을 오래 해도 느려지지 않아요.",o:[
+   {t:"기본 쿨링",term:"듀얼 팬",d:"문서·영상 시청엔 충분해요",p:0,short:"듀얼 팬"},
+   {t:"오래 게임해도 시원하게",term:"베이퍼 챔버",d:"성능이 떨어지지 않고 팬 소리도 작아요",p:90000,short:"베이퍼 챔버"}]},
+  {id:"battery",q:"충전 없이 얼마나 쓰세요?",why:"<b>Wh</b>는 배터리 용량이에요. 숫자가 클수록 오래 가지만 조금 무거워져요.",o:[
+   {t:"반나절 정도",term:"60Wh",d:"일반 사용 약 6~8시간",p:0,short:"60Wh"},
+   {t:"하루 종일",term:"90Wh",d:"약 10시간 이상, 150g 정도 무거워져요",p:70000,short:"90Wh"}]},
+  {id:"deck",q:"어떤 키보드가 편하세요?",why:"",o:[
+   {t:"어두운 곳에서도 잘 보이게",term:"화이트 백라이트",d:"",p:0,short:"화이트 백라이트"},
+   {t:"키마다 색을 바꿀 수 있게",term:"RGB 백라이트",d:"",p:40000,short:"RGB"}]},
+  {id:"cover",q:"어떤 색이 좋으세요?",why:"",o:[
+   {t:"지문이 덜 보이는 차분한 색",term:"스페이스 그레이",d:"",p:0,short:"스페이스 그레이"},
+   {t:"밝고 가벼워 보이는 색",term:"실버",d:"",p:0,short:"실버"}]}],
+ guide(s,o,total){const b=o.board||{},d=o.display||{};const g={cat:"laptop",use:b.use,lsize:d.ls,res:d.res,hz:d.hz,budget:budget(total/1e4,["0-100","100-200","200-300","300-9999"])};if(b.use==="game")g.games=["lol","valo"];return g}},
+
+pc:{name:"조립 PC",obj:"조립 PC를",ar:1500/1080,dir:"pc",base:590000,
+ parts:[
+  {id:"cpu",name:"CPU (두뇌)",l:46.067,t:25.093,w:4,h:7.222,cx:45.6,cy:24.5,side:"l"},
+  {id:"cooler",name:"CPU 쿨러",l:48.2,t:4.63,w:12.267,h:19.259,cx:61.6,cy:12,side:"r"},
+  {id:"ram",name:"메모리",l:57.467,t:22.5,w:10.933,h:8.981,cx:69.4,cy:27,side:"r"},
+  {id:"ssd",name:"저장 공간 (SSD)",l:30.333,t:57.315,w:7.8,h:3.889,cx:29.6,cy:59.3,side:"l"},
+  {id:"mb",name:"메인보드",l:29.067,t:19.815,w:16.133,h:34.352,cx:28.3,cy:30,side:"l"},
+  {id:"gpu",name:"그래픽카드",l:70.4,t:49.815,w:20.533,h:19.537,cx:90.8,cy:47,side:"l"},
+  {id:"psu",name:"파워 (전원)",l:27.467,t:71.481,w:16.733,h:13.796,cx:26.8,cy:78.4,side:"l"},
+  {id:"case",name:"케이스",l:6.2,t:28.148,w:76.333,h:60.556,cx:84,cy:74,side:"r"}],
+ hit:["cpu","ssd","ram","cooler","gpu","psu","mb","case"],
+ steps:[
+  {id:"cpu",q:"어떤 작업까지 하실 건가요?",why:"<b>CPU</b>는 컴퓨터의 두뇌예요. 코어 수가 많을수록 여러 일을 한꺼번에 빨리 처리해요.",o:[
+   {t:"문서·인강·유튜브",term:"라이젠5 8600G",d:"화면 출력까지 CPU가 해줘서 저렴해요",p:0,use:"office",short:"라이젠5"},
+   {t:"게임·방송",term:"라이젠7 9800X3D",d:"게임 프레임이 가장 잘 나오는 CPU",p:420000,use:"game",short:"9800X3D"},
+   {t:"영상 편집·멀티태스킹",term:"코어 울트라7 265K",d:"20코어라 인코딩과 동시 작업에 강해요",p:300000,use:"video",short:"울트라7"},
+   {t:"3D 렌더링·전문 작업",term:"라이젠9 9950X3D",d:"16코어 최상위, 무거운 작업도 여유 있어요",p:700000,use:"3d",short:"라이젠9"}]},
+  {id:"gpu",q:"게임이나 영상을 어떤 화면으로 보세요?",why:"<b>그래픽카드</b>는 화면을 그려주는 부품이에요. 모니터가 선명하고 부드러울수록 좋은 그래픽카드가 필요해요.",o:[
+   {t:"게임은 안 해요",term:"내장 그래픽",d:"CPU에 들어있는 그래픽으로 충분해요",p:0,res:"FHD",hz:60,short:"내장 그래픽"},
+   {t:"FHD 모니터로 게임",term:"RTX 5060",d:"롤, 발로란트, 배그를 높은 옵션으로",p:450000,res:"FHD",hz:144,short:"RTX 5060"},
+   {t:"QHD 고주사율 게임",term:"RTX 5070",d:"가장 많이 고르는 게이밍 급",p:850000,res:"QHD",hz:165,short:"RTX 5070"},
+   {t:"4K 게임·3D 작업",term:"RTX 5080",d:"최신 대작도 4K로 부드럽게",p:1600000,res:"4K",hz:144,short:"RTX 5080"}]},
+  {id:"ram",q:"동시 작업에 필요한 메모리의 용량을 선택해주세요.",why:"<b>메모리(RAM)</b>는 책상 넓이와 같아요. 넓을수록 여러 프로그램을 한꺼번에 펼쳐둘 수 있어요.",o:[
+   {t:"인터넷 탭 여러 개와 문서",term:"16GB",d:"",p:0,short:"16GB"},
+   {t:"게임하면서 디스코드·방송",term:"32GB",d:"요즘 게이밍 PC 표준",p:90000,short:"32GB"},
+   {t:"4K 영상 편집·3D",term:"64GB",d:"",p:250000,short:"64GB"}]},
+  {id:"ssd",q:"게임과 파일을 얼마나 저장하세요?",why:"<b>SSD</b>는 파일을 담는 서랍이에요. 요즘 게임 하나가 보통 50~150GB예요.",o:[
+   {t:"문서와 사진 위주",term:"500GB",d:"",p:0,short:"500GB"},
+   {t:"게임 몇 개와 작업 파일",term:"1TB",d:"",p:60000,short:"1TB"},
+   {t:"게임 여러 개 설치",term:"2TB",d:"",p:150000,short:"2TB"},
+   {t:"영상 원본까지 보관",term:"4TB",d:"",p:350000,short:"4TB"}]},
+  {id:"cooler",q:"소음과 발열 중 무엇이 더 신경 쓰이세요?",why:"<b>CPU 쿨러</b>는 CPU 열을 식혀줘요. 열이 잘 빠질수록 성능이 유지되고 팬 소리도 줄어요.",o:[
+   {t:"기본으로 충분해요",term:"기본 쿨러",d:"사무용이라면 충분해요",p:0,short:"기본 쿨러"},
+   {t:"조용하게 쓰고 싶어요",term:"듀얼 타워 공랭",d:"큰 방열판으로 천천히 돌아서 조용해요",p:60000,short:"공랭"},
+   {t:"오래 고사양 작업해도 시원하게",term:"360mm 수랭",d:"물로 열을 옮겨서 가장 시원해요",p:180000,short:"수랭"}]},
+  {id:"mb",q:"나중에 업그레이드할 여유가 필요하세요?",why:"<b>메인보드</b>는 모든 부품을 연결하는 판이에요. 꽂을 자리가 많을수록 나중에 부품을 추가하기 쉬워요.",o:[
+   {t:"지금 구성이면 충분해요",term:"B650",d:"기본 기능 · 유선 랜",p:0,short:"기본형"},
+   {t:"나중에 더 꽂을 수 있게",term:"X870 · Wi-Fi 7",d:"SSD 자리가 많고 무선 인터넷 내장",p:200000,short:"확장형"}]},
+  {id:"psu",q:"전원은 얼마나 여유 있게 할까요?",why:"<b>파워</b>는 모든 부품에 전기를 나눠줘요. 그래픽카드가 좋을수록 더 높은 W(와트)가 필요해요.",o:[
+   {t:"사무용·입문 게이밍",term:"600W 브론즈",d:"",p:0,short:"600W"},
+   {t:"대부분의 게이밍 PC",term:"850W 골드",d:"전기를 덜 낭비하고 더 조용해요",p:80000,short:"850W"},
+   {t:"최상위 그래픽카드",term:"1000W 플래티넘",d:"",p:200000,short:"1000W"}]},
+  {id:"case",q:"어떤 케이스가 좋으세요?",why:"케이스가 크면 부품이 잘 식고, 작으면 책상 공간을 덜 차지해요.",o:[
+   {t:"무난한 블랙",term:"미들타워",d:"",p:0,short:"블랙"},
+   {t:"깔끔한 화이트",term:"미들타워",d:"",p:10000,short:"화이트"},
+   {t:"넓고 시원하게",term:"빅타워 · 강화유리",d:"그래픽카드가 커도 여유 있어요",p:90000,short:"빅타워"}]}],
+ guide(s,o,total){const c=o.cpu||{},gp=o.gpu;const g={cat:"pc",use:c.use,budget:budget(total/1e4,["0-100","100-200","200-300","300-9999"])};
+  if(gp&&gp.p>0){g.res=gp.res;g.hz=gp.hz;if(!g.use||g.use==="office")g.use="game"}
+  if(g.use==="game")g.games=["lol","valo"];
+  return g}},
+
+monitor:{name:"모니터",obj:"모니터를",ar:1600/1080,dir:"mon",base:150000,
+ parts:[
+  {id:"bezel",name:"화면 크기",l:4.375,t:5.185,w:24.312,h:62.778,cx:16.5,cy:71.5,side:"c"},
+  {id:"panel",name:"선명도·부드러움",l:18.438,t:7.315,w:23,h:57.13,cx:31,cy:66.5,side:"c"},
+  {id:"backlight",name:"패널 종류",l:41.438,t:9.815,w:19.125,h:54.352,cx:51,cy:5.5,side:"c"},
+  {id:"board",name:"화면 끊김 방지",l:60.375,t:27.407,w:6.875,h:16.204,cx:63.8,cy:23.5,side:"c"},
+  {id:"io",name:"연결 단자",l:67.812,t:27.407,w:4.5,h:16.204,cx:71,cy:47,side:"c"},
+  {id:"housing",name:"모니터암 연결",l:68.438,t:12.222,w:27.938,h:48.426,cx:82.4,cy:64,side:"c"},
+  {id:"stand",name:"스탠드",l:44.562,t:46.481,w:29.625,h:48.796,cx:75,cy:90,side:"r"}],
+ hit:["board","io","stand","bezel","panel","backlight","housing"],
+ steps:[
+  {id:"bezel",q:"책상에서 어느 크기가 편하세요?",why:"인치는 화면 대각선 길이예요. 27인치는 대략 A3 용지 두 장을 나란히 둔 넓이예요.",o:[
+   {t:"좁은 책상에도 쏙",term:"24인치",d:"눈을 크게 움직이지 않아도 한눈에 보여요",p:0,size:"24",short:"24인치"},
+   {t:"가장 많이 고르는 크기",term:"27인치",d:"게임과 작업 모두 무난해요",p:80000,size:"27",short:"27인치"},
+   {t:"크게 펼쳐놓고 작업",term:"32인치",d:"영상 편집, 4K 감상에 좋아요",p:220000,size:"32",short:"32인치"}]},
+  {id:"panel",q:"화면이 얼마나 선명하고 부드러워야 하나요?",why:"<b>해상도(FHD·QHD·4K)</b>가 높으면 글자가 또렷하고, <b>주사율(Hz)</b>이 높으면 1초에 화면이 더 자주 바뀌어 움직임이 부드러워요.",o:[
+   {t:"문서·인터넷용 기본 화면",term:"FHD · 100Hz",d:"일반 모니터보다 살짝 부드러워요",p:0,res:"FHD",hz:100,short:"FHD 100Hz"},
+   {t:"선명하고 부드럽게",term:"QHD · 180Hz",d:"요즘 가장 인기 있는 게이밍 조합",p:110000,res:"QHD",hz:180,short:"QHD 180Hz"},
+   {t:"FPS 게임을 진지하게",term:"QHD · 240Hz",d:"빠르게 움직여도 잔상이 거의 없어요",p:260000,res:"QHD",hz:240,short:"QHD 240Hz"},
+   {t:"아주 선명한 작업용",term:"4K · 144Hz",d:"사진·영상 편집에서 디테일이 살아요",p:330000,res:"4K",hz:144,short:"4K 144Hz"}]},
+  {id:"backlight",q:"색과 검은색 중 무엇이 더 중요하세요?",why:"<b>패널</b>은 빛을 내는 방식이에요. <b>IPS</b>는 어느 각도에서 봐도 색이 같고, <b>VA</b>는 검은색이 진하고, <b>OLED</b>는 픽셀이 스스로 빛나서 둘 다 뛰어나요.",o:[
+   {t:"어느 각도에서 봐도 같은 색",term:"IPS 패널",d:"색이 정확해서 작업·게임 모두 무난해요",p:40000,panel:"IPS",short:"IPS"},
+   {t:"진한 검은색, 합리적인 가격",term:"VA 패널",d:"영화·영상 감상에 좋아요, 옆에서 보면 색이 바래요",p:0,panel:"VA",short:"VA"},
+   {t:"완벽한 검은색과 빠른 반응",term:"OLED 패널",d:"가장 좋은 화질, 대신 가격이 높아요",p:450000,panel:"OLED",short:"OLED"}]},
+  {id:"board",q:"게임할 때 화면이 찢어지거나 끊기면 신경 쓰이세요?",why:"그래픽카드와 모니터의 속도가 안 맞으면 화면이 가로로 찢어져 보여요. <b>G-SYNC</b>는 둘의 속도를 맞춰서 이걸 없애줘요.",o:[
+   {t:"게임을 안 해서 괜찮아요",term:"기본",d:"",p:0,sync:"",short:"기본"},
+   {t:"끊김 없이 부드럽게",term:"G-SYNC 호환",d:"지포스·라데온 그래픽카드 모두 지원해요",p:20000,sync:"compat",short:"G-SYNC 호환"},
+   {t:"가장 확실하게",term:"G-SYNC 정품 모듈",d:"전용 칩이 들어가 낮은 프레임에서도 매끄러워요",p:150000,sync:"module",short:"G-SYNC 모듈"}]},
+  {id:"io",q:"무엇을 연결해서 쓰세요?",why:"<b>단자</b>는 케이블을 꽂는 자리예요. 노트북은 <b>USB-C</b> 하나로 화면과 충전을 한 번에 연결할 수 있어요.",o:[
+   {t:"데스크톱 PC 하나",term:"HDMI · DP",d:"",p:0,short:"HDMI·DP"},
+   {t:"노트북도 케이블 하나로",term:"USB-C 65W 충전",d:"꽂기만 하면 화면 연결과 충전이 같이 돼요",p:60000,short:"USB-C"}]},
+  {id:"housing",q:"모니터암에 달아서 쓰실 건가요?",why:"<b>VESA</b>는 모니터 뒤 나사 구멍 규격이에요. 이게 있어야 모니터암이나 벽걸이에 달 수 있어요.",o:[
+   {t:"기본 스탠드로 쓸게요",term:"VESA 100 지원",d:"",p:0,short:"스탠드"},
+   {t:"책상을 넓게, 모니터암까지",term:"모니터암 포함",d:"",p:50000,short:"모니터암"}]},
+  {id:"stand",q:"높이와 각도를 조절해야 하나요?",why:"눈높이에 맞추면 목과 어깨가 편해요. <b>피벗</b>은 화면을 세로로 돌리는 기능이에요.",o:[
+   {t:"앞뒤 기울기만",term:"틸트",d:"",p:0,short:"틸트"},
+   {t:"높이·회전·세로까지",term:"높낮이 · 피벗",d:"코딩이나 긴 문서를 세로로 볼 수 있어요",p:30000,short:"높낮이·피벗"}]}],
+ guide(s,o,total){const z=o.bezel||{},pn=o.panel||{},bl=o.backlight||{},bd=o.board||{};const g={cat:"monitor",size:z.size,res:pn.res,hz:pn.hz,panel:bl.panel==="VA"?"":bl.panel,sync:bd.sync,budget:budget(total/1e4,["0-30","30-60","60-9999"])};if(pn.hz||bd.sync!==undefined)g.use=pn.hz>=165||bd.sync?"game":(pn.res==="4K"?"video":"office");return g}},
+
+keyboard:{name:"키보드",obj:"키보드를",ar:1580/1080,dir:"kb",base:49000,back:"periph",
+ parts:[
+  {id:"keycaps",name:"키캡",l:3.924,t:7.593,w:91.329,h:17.963,cx:95.5,cy:5,side:"l"},
+  {id:"switches",name:"스위치 (누르는 느낌)",l:5.127,t:25.463,w:88.924,h:14.259,cx:95.5,cy:32.6,side:"l"},
+  {id:"plate",name:"보강판",l:4.241,t:39.63,w:90.57,h:12.13,cx:95.5,cy:45.7,side:"l"},
+  {id:"pcb",name:"연결 방식",l:4.43,t:51.667,w:90.19,h:11.574,cx:95.5,cy:57.4,side:"l"},
+  {id:"foam",name:"흡음재",l:4.81,t:63.148,w:89.304,h:11.759,cx:95.5,cy:69,side:"l"},
+  {id:"case",name:"크기·배열",l:3.797,t:74.815,w:91.013,h:17.87,cx:95.5,cy:95,side:"l"}],
+ hit:["keycaps","switches","plate","pcb","foam","case"],
+ steps:[
+  {id:"switches",q:"어떤 누르는 느낌을 좋아하세요?",why:"<b>스위치</b>는 키 아래에 있는 부품이에요. 종류에 따라 누르는 느낌과 소리가 완전히 달라져요.",o:[
+   {t:"부드럽게 쑥 내려가요",term:"리니어 · 적축",d:"걸림이 없어 조용하고 빠르게 칠 수 있어요",p:0,short:"적축"},
+   {t:"살짝 걸리는 느낌",term:"택타일 · 갈축",d:"눌렸는지 손끝으로 알 수 있어요",p:0,short:"갈축"},
+   {t:"딸깍딸깍 경쾌한 소리",term:"클릭 · 청축",d:"타자 치는 맛이 있지만 사무실에선 시끄러워요",p:0,short:"청축"},
+   {t:"FPS 게임용 초고속 입력",term:"자석축 · 래피드 트리거",d:"손을 떼는 순간 바로 입력이 풀려 반응이 빨라요",p:90000,game:1,short:"자석축"}]},
+  {id:"keycaps",q:"오래 써도 번들거리지 않는 키캡이 필요하세요?",why:"<b>키캡</b>은 손가락이 닿는 뚜껑이에요. 재질에 따라 오래 쓰면 반질반질해지기도 해요.",o:[
+   {t:"기본 키캡",term:"ABS",d:"매끈하지만 오래 쓰면 번들거려요",p:0,short:"ABS"},
+   {t:"오래 써도 처음 같은 촉감",term:"PBT 이중사출",d:"단단하고 글자가 지워지지 않아요",p:15000,short:"PBT"}]},
+  {id:"plate",q:"단단한 느낌과 말랑한 느낌 중 어느 쪽이세요?",why:"<b>보강판</b>은 스위치를 잡아주는 판이에요. 재질에 따라 타건감이 달라져요.",o:[
+   {t:"또렷하고 단단하게",term:"알루미늄",d:"",p:0,short:"알루미늄"},
+   {t:"부드럽고 말랑하게",term:"PC 보강판",d:"손가락이 덜 피곤해요",p:10000,short:"PC"}]},
+  {id:"pcb",q:"어떻게 연결하세요?",why:"<b>폴링레이트(Hz)</b>는 키보드가 1초에 몇 번 컴퓨터에 입력을 알려주는지예요. 높을수록 입력이 빨리 전달돼요.",o:[
+   {t:"선으로 연결",term:"유선 · 1000Hz",d:"끊김 없고 충전 걱정이 없어요",p:0,wl:0,poll:1000,short:"유선"},
+   {t:"선 없이 깔끔하게",term:"무선 3모드",d:"2.4GHz·블루투스로 기기 3대까지 전환",p:30000,wl:1,poll:1000,short:"무선"},
+   {t:"게임용 초고속 연결",term:"유선 · 8000Hz",d:"일반 키보드보다 8배 자주 입력을 보내요",p:40000,wl:0,poll:8000,game:1,short:"8000Hz"}]},
+  {id:"foam",q:"치는 소리가 조용해야 하나요?",why:"<b>흡음재</b>는 키보드 안쪽 빈 공간을 채워 울리는 소리를 줄여줘요.",o:[
+   {t:"기본으로 충분해요",term:"기본",d:"",p:0,short:"기본"},
+   {t:"사무실에서도 조용하게",term:"흡음재 풀세트",d:"통통 울리는 소리가 확 줄어요",p:15000,short:"흡음재"}]},
+  {id:"case",q:"키 개수는 얼마나 필요하세요?",why:"<b>배열</b>은 키가 몇 개 있는지예요. 숫자 키패드가 빠지면 마우스 공간이 넓어져요.",o:[
+   {t:"숫자 키패드 없이 넓게",term:"텐키리스 87키",d:"게임할 때 마우스 움직일 공간이 넉넉해요",p:0,short:"텐키리스"},
+   {t:"숫자 입력이 많아요",term:"풀배열 104키",d:"엑셀·회계 작업에 편해요",p:20000,short:"풀배열"},
+   {t:"작고 귀엽게",term:"75% 콤팩트",d:"방향키는 남기고 크기는 줄였어요",p:10000,short:"75%"}]}],
+ guide(s,o,total){const sw=o.switches||{},pc=o.pcb||{};const g={cat:"periph",sub:"keyboard",budget:budget(total/1e4,["0-5","5-15","15-9999"])};if(o.switches||o.pcb)g.use=(sw.game||pc.game)?"game":"office";if(pc.wl)g.wl=1;if(pc.poll>1000)g.poll=pc.poll;return g}},
+
+mouse:{name:"마우스",obj:"마우스를",ar:1100/1080,dir:"mouse",base:29000,back:"periph",
+ parts:[
+  {id:"shell",name:"모양·무게",l:24.636,t:7.963,w:50.091,h:24.63,cx:75.8,cy:20,side:"r"},
+  {id:"wheel",name:"휠",l:37.727,t:34.352,w:11.455,h:12.037,cx:50,cy:35,side:"r"},
+  {id:"switch",name:"클릭 버튼",l:31.182,t:37.13,w:24.545,h:10.556,cx:57,cy:44,side:"r"},
+  {id:"pcb",name:"센서·반응 속도",l:31.273,t:48.611,w:36.636,h:13.704,cx:68.5,cy:55,side:"r"},
+  {id:"battery",name:"연결·배터리",l:33.636,t:59.815,w:31.091,h:12.87,cx:65.5,cy:66,side:"r"},
+  {id:"base",name:"바닥 피트",l:26.455,t:69.444,w:46.364,h:24.907,cx:73.8,cy:82,side:"r"}],
+ hit:["wheel","switch","battery","pcb","shell","base"],
+ steps:[
+  {id:"shell",q:"손에 맞는 모양과 무게를 골라주세요.",why:"가벼울수록 빠르게 움직이기 좋고, 손을 받쳐주는 모양일수록 오래 써도 손목이 편해요.",o:[
+   {t:"무난한 기본형",term:"대칭형 · 85g",d:"누구 손에나 잘 맞아요",p:0,short:"기본형"},
+   {t:"가볍고 빠르게",term:"초경량 · 55g",d:"FPS 게임에서 조준이 빨라져요",p:40000,game:1,short:"초경량 55g"},
+   {t:"손 전체를 받쳐주게",term:"인체공학형",d:"오래 일해도 손목이 덜 아파요",p:20000,short:"인체공학"}]},
+  {id:"pcb",q:"마우스가 얼마나 빨리 반응해야 하나요?",why:"<b>폴링레이트(Hz)</b>는 마우스가 1초에 몇 번 위치를 컴퓨터에 알려주는지예요. 높을수록 커서가 손을 더 바로 따라와요. <b>DPI</b>는 조금만 움직여도 커서가 얼마나 멀리 가는지예요.",o:[
+   {t:"문서·인터넷엔 충분해요",term:"125Hz · 4,000DPI",d:"1초에 125번 위치를 알려줘요",p:0,poll:125,short:"125Hz"},
+   {t:"게임에 딱 맞게",term:"1,000Hz · 26,000DPI",d:"게이밍 마우스 기본, 1초에 1,000번",p:20000,poll:1000,game:1,short:"1000Hz"},
+   {t:"고주사율 모니터와 함께",term:"4,000Hz · 32,000DPI",d:"240Hz 모니터에서 커서가 더 매끄러워요",p:50000,poll:4000,game:1,short:"4000Hz"},
+   {t:"가장 빠르게",term:"8,000Hz · 32,000DPI",d:"1초에 8,000번, 대신 배터리가 빨리 닳아요",p:70000,poll:8000,game:1,short:"8000Hz"}]},
+  {id:"switch",q:"클릭할 때 무엇이 더 중요하세요?",why:"<b>마이크로 스위치</b>는 클릭 버튼 아래의 작은 부품이에요. 종류에 따라 소리와 수명이 달라요.",o:[
+   {t:"도서관에서도 조용하게",term:"저소음 스위치",d:"딸깍 소리가 거의 안 나요",p:0,short:"저소음"},
+   {t:"빠르고 오래가게",term:"광 스위치",d:"빛으로 클릭을 감지해서 더블클릭 고장이 없어요",p:15000,short:"광 스위치"}]},
+  {id:"wheel",q:"스크롤을 얼마나 쓰세요?",why:"",o:[
+   {t:"한 칸씩 또각또각",term:"일반 휠",d:"",p:0,short:"일반 휠"},
+   {t:"긴 문서를 휙휙",term:"무한 스크롤 휠",d:"한 번 굴리면 쭉 내려가요. 엑셀·코딩에 편해요",p:15000,short:"무한 휠"}]},
+  {id:"battery",q:"어떻게 연결하세요?",why:"무선은 선이 걸리지 않아 편하고, 유선은 충전할 필요가 없어요.",o:[
+   {t:"선으로 연결",term:"유선",d:"",p:0,wl:0,short:"유선"},
+   {t:"선 없이 깔끔하게",term:"무선 · 최대 70시간",d:"2.4GHz 수신기와 블루투스 모두 지원",p:30000,wl:1,short:"무선"},
+   {t:"무선 + 충전독",term:"무선 · 충전독 포함",d:"올려두기만 하면 충전돼요",p:60000,wl:1,short:"무선+독"}]},
+  {id:"base",q:"마우스가 얼마나 부드럽게 미끄러져야 하나요?",why:"<b>피트</b>는 마우스 바닥의 미끄럼 패드예요.",o:[
+   {t:"기본 피트",term:"기본",d:"",p:0,short:"기본"},
+   {t:"얼음 위처럼 부드럽게",term:"PTFE 피트",d:"마우스패드 위에서 힘을 덜 들여도 돼요",p:8000,short:"PTFE"}]}],
+ guide(s,o,total){const sh=o.shell||{},pc=o.pcb||{},bt=o.battery||{};const g={cat:"periph",sub:"mouse",budget:budget(total/1e4,["0-5","5-15","15-9999"])};if(o.shell||o.pcb)g.use=(sh.game||pc.game)?"game":"office";if(bt.wl)g.wl=1;if(pc.poll>125)g.poll=pc.poll;return g}}
+};
+
+/* ========================================================= */
+const $=id=>document.getElementById(id);
+const won=v=>v.toLocaleString("ko-KR");
+const MEDIA=k=>({laptop:"laptop",pc:"pc",monitor:"mon",keyboard:"kb",mouse:"mouse"})[k];
+let K=null,CFG=null,PM={},sel={},open=null,hover=null,exploded=false,total=0;
+const hitData={};
+const stage=$("stage"),vid=$("vid"),build=$("build"),tip=$("tip");
+
+/* ---------- views ---------- */
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));scrollTo(0,0)}
+document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{
+  const g=b.dataset.go;
+  if(g==="periph")show("periph");else openBuilder(g);
+}));
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
+$("back-btn").addEventListener("click",()=>{try{vid.pause()}catch(e){}show(CFG&&CFG.back?CFG.back:"home")});
+
+function openBuilder(k){
+  K=k;CFG=C[k];PM=Object.fromEntries(CFG.parts.map(p=>[p.id,p]));
+  sel={};cur=0;busy=false;open=CFG.steps[0].id;hover=null;total=CFG.base;
+  const m=MEDIA(k);
+  stage.style.setProperty("--ar",CFG.ar);
+  $("btitle").textContent=CFG.name+" 구성하기";
+  $("ptitle").textContent="내 "+CFG.name+" 구성";
+  $("hintt").textContent=CFG.obj+" 눌러 분해해 보세요";
+  vid.poster=`media/${m}_poster.jpg`;
+  vid.innerHTML=`<source src="media/${m}.mp4" type="video/mp4"><source src="media/${m}.webm" type="video/webm">`;
+  vid.load();
+  $("back").src=`media/${m}_last.jpg`;
+  $("parts").innerHTML=CFG.parts.map(p=>`<div class="part" data-id="${p.id}" style="left:${p.l}%;top:${p.t}%;width:${p.w}%;height:${p.h}%"><img src="parts/${CFG.dir}/${p.id}.png" alt="" draggable="false"></div>`).join("")
+   +CFG.parts.map(p=>`<span class="chip ${p.side==="l"?"l":p.side==="c"?"c":""}" data-c="${p.id}" style="left:${p.cx}%;top:${p.cy}%"></span>`).join("");
+  CFG.parts.forEach(p=>{
+    const key=CFG.dir+"/"+p.id;if(hitData[key]!==undefined)return;hitData[key]=null;
+    const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);hitData[key]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}catch(e){hitData[key]=null}};im.src=`parts/${key}.png`;
+  });
+  build$();resetStage();renderSteps();show("build");
+  history.replaceState(null,"","#"+k);
+}
+function build$(){build_roll(won(CFG.base))}
+
+/* ---------- stage ---------- */
+function hitTest(px,py){
+  for(const id of CFG.hit){
+    const p=PM[id];
+    const u=(px-p.l)/p.w,v=(py-p.t)/p.h;
+    if(u<0||u>1||v<0||v>1)continue;
+    const h=hitData[CFG.dir+"/"+id];
+    if(!h)return id;
+    const x=Math.min(h.w-1,Math.floor(u*h.w)),y=Math.min(h.h-1,Math.floor(v*h.h));
+    if(h.d[(y*h.w+x)*4+3]>90)return id;
+  }
+  return null;
+}
+function paintStage(){
+  stage.classList.toggle("focus",!!hover);
+  stage.classList.toggle("sel",exploded&&!!open);
+  document.querySelectorAll(".part").forEach(el=>{
+    const id=el.dataset.id;
+    el.classList.toggle("hov",id===hover);
+    el.classList.toggle("act",exploded&&id===open);
+  });
+  stage.classList.toggle("hand",!exploded||!!hover);
+  CFG.parts.forEach(p=>{const c=document.querySelector(`[data-c="${p.id}"]`);const s=CFG.steps.find(x=>x.id===p.id);const o=s&&sel[p.id]!=null?s.o[sel[p.id]]:null;c.textContent=o?`✓ ${o.short}`:"";c.classList.toggle("on",!!o&&exploded&&(!hover||hover===p.id))});
+}
+stage.addEventListener("mousemove",e=>{
+  if(!exploded)return;
+  const r=stage.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*100,py=(e.clientY-r.top)/r.height*100;
+  const id=hitTest(px,py);
+  if(id!==hover){hover=id;paintStage()}
+  if(id){tip.textContent=PM[id].name;tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.classList.add("on")}else tip.classList.remove("on");
+});
+stage.addEventListener("mouseleave",()=>{hover=null;tip.classList.remove("on");paintStage()});
+stage.addEventListener("pointerdown",()=>{if(!exploded)explode()});
+stage.addEventListener("click",e=>{
+  if(!exploded){explode();return}
+  const r=stage.getBoundingClientRect();
+  const id=hitTest((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
+  if(id)openStep(id,true);
+});
+let watch=null,cap=null;
+function explode(){
+  if(exploded||build.classList.contains("playing"))return;
+  build.classList.add("playing");
+  try{vid.currentTime=0;vid.playbackRate=1.4}catch(e){}
+  watch=setTimeout(()=>{if(!(vid.currentTime>0.05))finish()},1500);   // 재생이 시작되지 않으면 바로 펼친 화면
+  cap=setTimeout(finish,4200);                                        // 어떤 경우에도 펼친 화면 보장
+  let p;try{p=vid.play()}catch(e){finish();return}
+  if(p&&p.catch)p.catch(()=>finish());
+}
+function finish(){
+  clearTimeout(watch);clearTimeout(cap);
+  if(exploded||!build.classList.contains("playing"))return;
+  try{vid.pause()}catch(e){}
+  exploded=true;build.classList.remove("playing");build.classList.add("done");
+  paintStage();renderSteps();
+}
+vid.addEventListener("ended",finish);
+vid.addEventListener("error",()=>{if(build.classList.contains("playing"))finish()},true);
+vid.addEventListener("timeupdate",()=>{if(vid.duration&&vid.currentTime>=vid.duration-0.06)finish()});
+function resetStage(){
+  clearTimeout(watch);clearTimeout(cap);
+  exploded=false;hover=null;build.classList.remove("done","playing");
+  try{vid.pause();vid.currentTime=0}catch(e){}
+  tip.classList.remove("on");paintStage();
+}
+$("again").addEventListener("click",resetStage);
+
+/* ---------- configurator: 토스식 한 화면 한 질문 ---------- */
+let cur=0,busy=false;
+const optHTML=(s,x,j)=>`<button class="opt" data-s="${s.id}" data-j="${j}" aria-pressed="${sel[s.id]===j}"><span class="t"><b>${x.t}</b>${x.term?`<i class="term">${x.term}</i>`:""}</span>${x.d?`<span class="d">${x.d}</span>`:""}<em>${x.p?"+"+won(x.p)+"원":"기본 포함"}</em></button>`;
+function paneHTML(i){
+  if(i<0){
+    return `<div class="dn"><span class="pchip"><i></i>구성 완료</span><h4>${CFG.name} 구성이 끝났어요</h4><p>바꾸고 싶은 항목을 누르면 그 질문으로 돌아가요.</p>
+      <div class="dl">${CFG.steps.map((s,k)=>{const o=s.o[sel[s.id]];return `<button data-jump="${k}"><span class="k">${PM[s.id].name}</span><span class="v">${o.short}</span><span class="e">변경</span></button>`}).join("")}</div></div>`;
+  }
+  const s=CFG.steps[i];
+  return `<span class="pchip"><i></i>${PM[s.id].name}</span><p class="q">${s.q}</p>${s.why?`<p class="why">${s.why}</p>`:""}<div class="opts">${s.o.map((x,j)=>optHTML(s,x,j)).join("")}</div>`;
+}
+function chrome(){
+  const S=CFG.steps,n=Object.keys(sel).length;
+  $("prog").style.width=(n/S.length*100)+"%";            // 실제로 고른 항목만 채워요
+  $("cnt").innerHTML=`<b>${n}</b> / ${S.length} 선택`;
+  $("pback").hidden=cur===0;
+  $("go").disabled=false;
+  $("go").textContent=n===S.length?"조건에 맞는 제품 보기":n===0?"조건 없이 제품 둘러보기":`지금까지 고른 ${n}개 조건으로 찾아보기`;
+  $("go").classList.toggle("partial",n<S.length);
+  open=cur<0?null:S[cur].id;
+  paintStage();
+}
+function renderSteps(){ // 애니메이션 없이 현재 질문 그리기
+  const box=$("steps");box.innerHTML=`<div class="pane fade">${paneHTML(cur)}</div>`;chrome();
+}
+function goTo(i,dir){
+  if(i===cur)return;
+  const box=$("steps"),old=box.querySelector(".pane:not(.out-l):not(.out-r)");
+  const nw=document.createElement("div");nw.className="pane "+(dir>0?"in-r":"in-l");nw.innerHTML=paneHTML(i);
+  if(old){old.classList.add(dir>0?"out-l":"out-r");setTimeout(()=>old.remove(),170)}
+  box.appendChild(nw);box.scrollTop=0;
+  cur=i;chrome();
+}
+function nextIndex(from){
+  const S=CFG.steps;
+  for(let k=from+1;k<S.length;k++)if(sel[S[k].id]==null)return k;
+  for(let k=0;k<=from;k++)if(sel[S[k].id]==null)return k;
+  return -1;
+}
+function openStep(id){const i=CFG.steps.findIndex(s=>s.id===id);if(i<0)return;goTo(i,cur<0||i<cur?-1:1)}
+$("steps").addEventListener("click",e=>{
+  const jp=e.target.closest("[data-jump]");if(jp){goTo(+jp.dataset.jump,-1);return}
+  const o=e.target.closest(".opt");if(!o||busy)return;
+  const sid=o.dataset.s,j=+o.dataset.j;
+  sel[sid]=j;
+  o.parentElement.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",b===o));
+  setTotal(CFG.base+CFG.steps.reduce((a,s)=>a+(sel[s.id]!=null?s.o[sel[s.id]].p:0),0));
+  paintStage();
+  busy=true;
+  setTimeout(()=>{busy=false;const i=CFG.steps.findIndex(s=>s.id===sid);goTo(nextIndex(i),1)},280);
+});
+$("pback").addEventListener("click",()=>{if(cur<0)goTo(CFG.steps.length-1,-1);else if(cur>0)goTo(cur-1,-1)});
+
+/* ---------- rolling price (토스식) ---------- */
+const roll=$("roll");
+function build_roll(str){
+  total=+str.replace(/\D/g,"");
+  roll.innerHTML=[...str].map(ch=>/\d/.test(ch)?`<span class="d" data-v="${ch}"><span class="col" style="transform:translateY(-${(10+ +ch)*1.15}em)">${Array.from({length:30},(_,i)=>`<span>${i%10}</span>`).join("")}</span></span>`:`<span class="s">${ch}</span>`).join("");
+}
+function setTotal(nt){
+  const dir=Math.sign(nt-total),diff=nt-total;
+  if(diff===0)return;
+  const str=won(nt);
+  if(str.length!==won(total).length){build_roll(str)}
+  else{
+    const ds=[...roll.querySelectorAll(".d")];
+    const chars=[...str].filter(c=>/\d/.test(c));
+    ds.forEach((d,i)=>{
+      const o=+d.dataset.v,n=+chars[i];
+      if(o===n)return;
+      const col=d.firstElementChild;
+      const idx=dir>0?(n>o?10+n:20+n):(n<o?10+n:n);
+      col.style.transitionDelay=(ds.length-1-i)*35+"ms";
+      col.style.transform=`translateY(-${idx*1.15}em)`;
+      d.dataset.v=n;
+      const fix=()=>{col.removeEventListener("transitionend",fix);col.style.transition="none";col.style.transform=`translateY(-${(10+n)*1.15}em)`;void col.offsetHeight;col.style.transition="";col.style.transitionDelay="0ms"};
+      col.addEventListener("transitionend",fix);
+    });
+  }
+  const dl=$("delta");dl.textContent=(diff>0?"+":"−")+won(Math.abs(diff))+"원";dl.classList.toggle("neg",diff<0);dl.classList.remove("go");void dl.offsetWidth;dl.classList.add("go");
+  total=nt;
+}
+
+/* ---------- 제품 탐색으로 ---------- */
+$("go").addEventListener("click",()=>{
+  const o=Object.fromEntries(CFG.steps.filter(s=>sel[s.id]!=null).map(s=>[s.id,s.o[sel[s.id]]]));
+  const g=CFG.guide(sel,o,total);
+  const complete=CFG.steps.every(s=>sel[s.id]!=null);
+  if(complete){g.complete=1;g.total=total}else delete g.budget;   // 다 고르지 않았으면 예산은 빼고 고른 조건만
+  Object.keys(g).forEach(k=>{if(g[k]===undefined||g[k]===""||g[k]===null)delete g[k]});
+  g.from=K;
+  location.href="explore.html?from=builder&g="+encodeURIComponent(JSON.stringify(g));
+});
+
+function route(){const h=location.hash.slice(1);if(C[h]){if(K!==h||!$("build").classList.contains("on"))openBuilder(h)}else if(h==="periph")show("periph")}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>

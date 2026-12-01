@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>판매처 비교 · 다나와 PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:28px 0 8px;align-items:center}
+.cat{font-size:13px;font-weight:700;color:var(--ink2);background:var(--tint);border-radius:8px;padding:3px 9px;display:inline-block}
+h1{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.3;margin:10px 0 6px}
+.key{color:var(--sub);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chips span{font-size:13px;background:var(--field);border-radius:8px;padding:4px 10px;color:var(--sub)}
+.chips b{color:var(--ink);font-weight:700;margin-left:4px}
+.lowline{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.lowline .lp small{display:block;color:var(--sub);font-size:14px}
+.lowline .lp strong{font-size:30px;letter-spacing:-.02em}
+.lowline .lp strong em{font-style:normal;font-size:18px;margin-left:2px}
+.lowline .cta{height:52px}
+.mine{margin-top:14px;font-size:14px;color:var(--ink2);font-weight:600;display:flex;gap:6px;align-items:center}
+
+.ai{margin:28px 0 8px}
+.ai h2{margin:12px 0 4px;font-size:20px;letter-spacing:-.02em;line-height:1.45}
+.ai h2 b{color:var(--ink2)}
+.ai p.sub{margin:0 0 18px;color:var(--sub);font-size:14.5px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;transition:border-color .15s,transform .15s}
+.tile.best{border-color:var(--lime)}
+.tile .tl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .tl span{font-size:13.5px;font-weight:700;color:var(--sub)}
+.tile .nm{font-size:17px;font-weight:800;margin-top:6px}
+.tile .num{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tile .why{font-size:13px;color:var(--sub);line-height:1.5;flex:1}
+.tile button{margin-top:10px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
+.tile button:hover{border-color:var(--lime);color:var(--ink2)}
+.tile.t-low .num{color:var(--ink)}.tile.t-fast .num{color:#1b64da}.tile.t-trust .num{color:#b45309}
+
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:36px 0 12px;flex-wrap:wrap}
+.sh h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.sh h3 small{font-size:14px;color:var(--mute);font-weight:500;margin-left:6px}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table.sel{width:100%;border-collapse:collapse}
+.sel th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sel td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.sel tr.first td{background:#fafdf6}
+.sel tr:hover td{background:#f7f9fa}
+.sel .sn b{font-size:15.5px;display:block}
+.sel .sn small{color:var(--mute);font-size:13px}
+.sel .sn small em{font-style:normal;color:#f5a524}
+.sel .pr b{font-size:17px;font-weight:800}
+.sel .pr small{display:block;font-size:12.5px;color:var(--mute)}
+.hl{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:800}
+.hl.low{background:var(--ink);color:#fff}
+.hl.fast{background:#e7f1ff;color:#1b64da}
+.hl.most{background:#fff1e0;color:#b45309}
+.sel td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sel .add{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;padding:0 14px;white-space:nowrap}
+.sel .add:hover{border-color:var(--lime);background:var(--tint);color:var(--ink2)}
+.sel .tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+details.specs{margin:34px 0 0;border:1px solid var(--line);border-radius:16px;padding:0 20px}
+details.specs summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;display:flex;justify-content:space-between}
+details.specs summary::after{content:"＋";color:var(--mute)}
+details.specs[open] summary::after{content:"－"}
+details.specs dl{display:grid;grid-template-columns:120px 1fr;gap:10px 16px;margin:0 0 20px}
+details.specs dt{color:var(--mute);font-size:14px}details.specs dd{margin:0;font-weight:600}
+@media(max-width:860px){.top{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}
+ .sel thead{display:none}.sel tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.sel td{border:0;padding:2px 4px}
+ .sel td.c-sn{grid-column:1/-1}.sel td.c-act{grid-row:1;grid-column:2}}
+</style>
+</head>
+<body>
+<div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입이에요. 판매처, 가격, 구매자 수는 모두 예시 값이에요.</div>
+<header><div class="wrap hd">
+  <a class="back" id="back" href="explore.html" aria-label="목록으로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></a>
+  <a class="logo" href="index.html"><img src="media/danawa-logo.png" alt="danawa"><span>판매처 비교</span></a>
+  <div class="sp"></div>
+  <nav class="hdnav"><a href="index.html">구성하기</a><a href="explore.html">전체 상품</a></nav>
+  <a class="cartbtn" href="cart.html" aria-label="장바구니"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><b id="cartn"></b></a>
+</div></header>
+
+<main class="wrap" id="main"></main>
+<div class="toast" id="toast"><span id="toastt">장바구니에 담았어요</span><a href="cart.html">장바구니 보기</a></div>
+
+<script src="data.js"></script>
+<script>
+{
+const D=DNW,$=id=>document.getElementById(id);
+const id=new URLSearchParams(location.search).get("id");
+const p=D.byId(id)||D.P[0];
+const L=D.sellers(p),K=D.picks(p);
+const guide=D.store.get("guide",null);
+const sameCat=g=>g&&g.cat===p.cat&&(!g.sub||g.sub===p.sub);
+const won=D.won;
+document.title=p.name+" · 판매처 비교";
+if(document.referrer.includes("explore.html")){$("back").addEventListener("click",e=>{e.preventDefault();history.back()})}
+
+const star=`<svg width="12" height="12" viewBox="0 0 24 24" fill="#f5a524" style="vertical-align:-1px"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.7l1.8-7.3L1.5 9.5 9 8.9z"/></svg>`;
+const spark=`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l1 2.6 2.5 1-2.5 1L19 22l-1-2.4-2.5-1 2.5-1z" opacity=".7"/></svg>`;
+
+/* AI 한 줄 판단 */
+function headline(){
+  const b=K.best,low=K.low;
+  if(b===low)return `<b>${D.josa(b.name,"이","가")}</b> 가격·배송·신뢰도를 모두 따져도 가장 좋아요.`;
+  const diff=b.total-low.total;
+  const pts=[];
+  if(b.days<low.days)pts.push(`${low.days-b.days}일 더 빨리 도착하고`);
+  if(b.buyers>low.buyers*1.5)pts.push(`구매자가 ${won(b.buyers)}명으로 더 많아서`);
+  else if(b.rating>low.rating)pts.push(`평점이 ${b.rating}점으로 더 높아서`);
+  return `최저가보다 ${won(diff)}원 비싸지만 ${pts.join(" ")||"조건을 고루 갖춰서"} <b>${D.josa(b.name,"을","를")}</b> 가장 추천해요.`;
+}
+function tile(kind,s,label,num,why){
+  return `<div class="tile t-${kind} ${s===K.best?"best":""}">
+    <div class="tl"><span>${label}</span>${s===K.best?`<span class="badge b-best">AI 추천</span>`:""}</div>
+    <div class="nm sname">${D.sellerMark(s,"s")}${s.name}</div><div class="num">${num}</div><div class="why">${why}</div>
+    <button data-add="${s.sid}">이 판매처로 담기</button></div>`;
+}
+const realLow=L.reduce((a,b)=>b.price<a.price?b:a);
+const feeTxt=s=>s.fee?`배송비 ${won(s.fee)}원`:"무료배송";
+const specChips=Object.entries(p.sp).slice(0,4).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join("");
+const tierName=v=>v<40?"저사양":v<70?"중간 사양":"고사양";
+
+$("main").innerHTML=`
+<section class="top">
+  <div class="thumbimg">${D.thumb(p)}</div>
+  <div>
+    <span class="cat">${D.catName(p)}</span>
+    <h1>${p.name}</h1>
+    <p class="key">${p.sum} · ${p.desc}</p>
+    <div class="chips">${specChips}</div>
+    <div class="lowline">
+      <div class="lp"><small>최저가 · 판매처 ${L.length}곳</small><strong>${won(K.low.total)}<em>원</em></strong></div>
+      <button class="cta" data-add="${K.best.sid}">AI 추천 판매처로 담기</button>
+    </div>
+    ${sameCat(guide)?`<div class="mine">${spark} 방금 고른 조건으로 찾은 제품이에요</div>`:""}
+  </div>
+</section>
+
+<section class="ai" aria-label="AI 판매처 추천">
+  <span class="lab">${spark} AI 판매처 추천</span>
+  <h2>${headline()}</h2>
+  <p class="sub">가격만 보지 않고 배송비, 도착일, 실제 구매자 수와 리뷰까지 함께 따져봤어요.</p>
+  <div class="tiles">
+    ${tile("low",K.low,"최저가 기준",won(K.low.total)+"원",`${feeTxt(K.low)} 포함 가장 저렴해요.${realLow!==K.low?` 판매가만 보면 ${D.josa(realLow.name,"이","가")} 더 싸지만 배송비를 더하면 비싸져요.`:""}`)}
+    ${tile("fast",K.fast,"빠른 배송을 원하면",D.arrive(K.fast.days),`가장 빨리 받아볼 수 있어요. 최저가보다 ${won(K.fast.total-K.low.total)}원 비싸요.`)}
+    ${tile("trust",K.trust,"구매 신뢰도 기준",`${won(K.trust.buyers)}명 구매`,`평점 ${K.trust.rating} · 리뷰 ${won(K.trust.reviews)}개. 실제로 많이 사고 만족한 판매처예요.`)}
+  </div>
+</section>
+
+<div class="sh"><h3>판매처<small>${L.length}곳 · 배송비 포함 최저가 순</small></h3>
+  <div class="legend"><span><i style="background:var(--ink)"></i>최저가</span><span><i style="background:#cfe1ff"></i>가장 빠른 배송</span><span><i style="background:#ffd9a8"></i>가장 많은 구매자</span></div></div>
+<table class="sel">
+  <thead><tr><th>판매처</th><th>판매가</th><th>배송일</th><th>구매자 수</th><th></th></tr></thead>
+  <tbody>${L.map((s,i)=>`<tr class="${i===0?"first":""}">
+    <td class="c-sn sn"><div class="sname">${D.sellerMark(s)}<div><b>${s.name}</b><small>${star} ${s.rating} <span>(리뷰 ${won(s.reviews)})</span>${s.kind==="official"?` · <span style="color:var(--ink2);font-weight:700">공식</span>`:""}</small>
+      <div class="tags">${s===K.best?`<span class="badge b-best">AI 추천</span>`:""}${s===K.fast?`<span class="badge b-fast">가장 빠름</span>`:""}${s===K.trust?`<span class="badge b-trust">신뢰도 1위</span>`:""}</div></div></div></td>
+    <td class="pr num">${s===K.low?`<span class="hl low">${won(s.total)}원</span>`:`<b>${won(s.total)}원</b>`}<small>${s.fee?`판매가 ${won(s.price)} + 배송비 ${won(s.fee)}`:"무료배송"}</small></td>
+    <td class="num">${s.days===K.fast.days?`<span class="hl fast">${D.arrive(s.days,true)}</span>`:D.arrive(s.days,true)}</td>
+    <td class="num">${s===K.most?`<span class="hl most">${won(s.buyers)}명</span>`:won(s.buyers)+"명"}</td>
+    <td class="c-act"><button class="add" data-add="${s.sid}">담기</button></td></tr>`).join("")}</tbody>
+</table>
+
+<details class="specs"><summary>제품 사양 보기</summary><dl>${Object.entries(p.sp).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}<dt>성능 등급</dt><dd>${tierName(p.perf)} · ${p.perf}점</dd></dl></details>
+<p class="foot">판매처 정보는 예시 데이터예요. 실제 다나와의 가격·판매처와 다를 수 있어요.</p>`;
+
+function paintCart(){const n=D.store.count(),b=$("cartn");b.textContent=n;b.style.display=n?"grid":"none"}
+let tt;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-add]");if(!b)return;
+  const s=L.find(x=>x.sid===b.dataset.add);
+  D.store.add(p.id,s.sid,sameCat(guide)?guide:null);
+  paintCart();
+  $("toastt").textContent=`${s.name} ${won(s.total)}원으로 담았어요`;
+  const t=$("toast");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600);
+});
+paintCart();addEventListener("pageshow",paintCart);
+}
+</script>
+</body>
+</html>
