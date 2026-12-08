@@ -505,7 +505,7 @@ function renderGuideBox(){
   if(a.poll)push("poll",`폴링레이트 ${a.poll.toLocaleString()}Hz 이상`);
   if(a.budget&&a.budget!=="any")push("budget",BUD_LABEL[a.budget]||a.budget);
   const ok=P.filter(p=>{const j=judge(p,a);return j&&j.ok}).length;
-  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. ${matchMedia("(hover:hover)").matches?"카드에 마우스를 올리면":"카드를 누르면"} 사양을 쉽게 풀어서 보여드려요.</p><div class="chips">${c.map(([k,x])=>`<button class="chip" data-k="${k}" aria-expanded="${S.ed===k}" aria-haspopup="true">${x}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`).join("")}<button class="chip add" data-k="+" aria-expanded="${S.ed==="+"}">+ 조건 추가</button></div><div class="cpop" id="cpop" role="dialog" aria-label="조건 바꾸기" hidden></div>`;
+  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. ${matchMedia("(hover:hover)").matches?"카드에 마우스를 올리면 사양을 쉽게 풀어서 보여드려요.":"카드를 누르면 자세한 사양과 판매처를 볼 수 있어요."}</p><div class="chips">${c.map(([k,x])=>`<button class="chip" data-k="${k}" aria-expanded="${S.ed===k}" aria-haspopup="true">${x}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`).join("")}<button class="chip add" data-k="+" aria-expanded="${S.ed==="+"}">+ 조건 추가</button></div><div class="cpop" id="cpop" role="dialog" aria-label="조건 바꾸기" hidden></div>`;
   if(S.ed)openEd(S.ed);
   $("gact").innerHTML=`<button class="btn2" id="reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>조건 지우기</button>`;
 }
@@ -785,7 +785,6 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".card");
   if(c){
     if(S.cmp.on){togglePick(c.dataset.id);return}
-    if(!canHover){tapFlip(c);return}
     location.href="product.html?id="+c.dataset.id;return;
   }else if(pop.classList.contains("sheet")&&!e.target.closest("#pop"))pop.classList.remove("on","sheet");
 });
