@@ -64,8 +64,9 @@
 .empty .cta{margin-top:20px;display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:900px){.cart{grid-template-columns:1fr}.side{position:static}.item{grid-template-columns:110px 1fr}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body>
+<body data-page="cart">
 <div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입이에요. 실제 결제는 이뤄지지 않아요.</div>
 <header><div class="wrap hd">
   <a class="back" href="explore.html" aria-label="쇼핑 계속하기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></a>
@@ -145,5 +146,6 @@ cart.forEach(it=>{if(!D.sellers(D.byId(it.id)).some(s=>s.sid===it.sid))it.sid=D.
 render();
 }
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

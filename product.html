@@ -24,7 +24,7 @@ h1{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.3;margin
 .mine{margin-top:14px;font-size:14px;color:var(--ink2);font-weight:600;display:flex;gap:6px;align-items:center}
 
 .ai{margin:28px 0 8px}
-.ai h2{margin:12px 0 4px;font-size:20px;letter-spacing:-.02em;line-height:1.45}
+.ai h2{padding-right:130px;margin:12px 0 4px;font-size:20px;letter-spacing:-.02em;line-height:1.45}
 .ai h2 b{color:var(--ink2)}
 .ai p.sub{margin:0 0 18px;color:var(--sub);font-size:14.5px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -71,9 +71,93 @@ details.specs dt{color:var(--mute);font-size:14px}details.specs dd{margin:0;font
 @media(max-width:860px){.top{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}
  .sel thead{display:none}.sel tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.sel td{border:0;padding:2px 4px}
  .sel td.c-sn{grid-column:1/-1}.sel td.c-act{grid-row:1;grid-column:2}}
+
+/* 이미지 · 정보 반반 */
+.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center}
+.pvis{position:relative}
+.pvis .thumbimg{aspect-ratio:4/3;border-radius:24px!important;background:#fff!important}
+.pvis .thumbimg img{object-fit:contain;padding:4%}
+.specbtn{position:absolute;right:14px;bottom:14px;height:48px;padding:0 20px 0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+  background:#121413;color:#fff;border:0;box-shadow:0 10px 26px rgba(17,19,18,.25);transition:transform .15s,background .15s}
+.specbtn:hover{background:#000;transform:translateY(-2px)}
+.specbtn svg{color:var(--neon,#c8ff34)}
+@media(max-width:860px){.top{grid-template-columns:1fr!important}}
+/* 적합도 2:1 */
+.fitrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin:18px 0 0}
+.fitai,.fitring{border-radius:28px;padding:26px 28px;background:var(--glass,rgba(255,255,255,.4));border:1px solid var(--glass-line,rgba(255,255,255,.7));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glass-shadow)}
+.fitai{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.flab{display:inline-flex;align-items:center;gap:6px;width:fit-content;font-size:12.5px;font-weight:700;background:#121413;color:var(--neon,#c8ff34);border-radius:999px;padding:5px 11px}
+.fitai p{margin:0;font-size:clamp(19px,1.9vw,24px);font-weight:700;letter-spacing:-.025em;line-height:1.4;word-break:keep-all}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips span{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9)}
+.fchips span.ok::before{content:"✓ ";color:#3b6400;font-weight:800}
+.fchips span.no{color:#c4302b}
+.fchips span.no::before{content:"! ";font-weight:800}
+.fitring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.frt{min-width:0}
+.frt strong{white-space:nowrap}
+.ring2{position:relative;width:120px;height:120px;flex:none}
+.ring2 svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring2 .fg2{stroke:#121413;filter:drop-shadow(0 0 5px rgba(200,255,52,.9)) drop-shadow(0 0 12px rgba(180,240,0,.55));transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring2 b{text-shadow:0 0 6px rgba(200,255,52,.95),0 0 16px rgba(200,255,52,.7)}
+.ring2 b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.ring2 b i{font-style:normal;font-size:16px;margin-left:1px}
+.frt small{display:block;color:var(--sub);font-size:13px;font-weight:600}
+.frt strong{display:inline-block;margin-top:6px;font-size:17px;background:var(--neon,#c8ff34);color:#121a00;border-radius:999px;padding:4px 12px}
+@media(max-width:860px){.fitrow{grid-template-columns:1fr}}
+/* 상세 제원 오버레이 */
+.xov[hidden]{display:none!important}
+.xov:not(.on){pointer-events:none}
+.xov{position:fixed;inset:0;z-index:80;background:rgba(17,19,18,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .25s}
+.xov.on{opacity:1}
+.xcard{width:min(1136px,calc(100vw - 2*clamp(16px,3vw,32px)));max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border:1px solid #fff;border-radius:32px;box-shadow:0 40px 100px rgba(0,0,0,.3);overflow:hidden;transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.xov.on .xcard{transform:none}
+.xhd{display:flex;align-items:center;gap:14px;padding:16px 16px 12px 24px}
+.xhd>div{flex:1;min-width:0}
+.xhd small{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}
+.xhd b{display:block;font-size:18px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xhint{font-size:13.5px;font-weight:700;background:#121413;color:#fff;border-radius:999px;padding:7px 14px;white-space:nowrap}
+.xcard.ready .xhint{background:var(--neon,#c8ff34);color:#121a00}
+.xstage{--ar:1.4;position:relative;align-self:center;aspect-ratio:var(--ar);width:min(100%,calc((100vh - 220px)*var(--ar)));background:#fff;margin:0 auto}
+.xstage video,.xstage .xlast{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.xstage video.off{opacity:0}
+.xstage .xlast{opacity:0;transition:opacity .2s}
+.xstage .xlast.on{opacity:1}
+.xveil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+.xstage.focus .xveil{opacity:.55}
+.xparts{position:absolute;inset:0;pointer-events:none;opacity:0}
+.xparts.on{opacity:1}
+.xpart{position:absolute;opacity:0;transition:opacity .2s}
+.xpart img{width:100%;height:100%;display:block}
+.xpart.on{opacity:1;filter:drop-shadow(0 0 2px #e4ff9a) drop-shadow(0 0 4px #c8ff34) drop-shadow(0 0 16px rgba(200,255,52,.9))}
+.xcard.ready .xstage{cursor:crosshair}
+.xtip{position:absolute;z-index:3;width:max-content;max-width:280px;background:#fff;border:1px solid rgba(17,19,18,.08);border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(17,19,18,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.xtip.on{opacity:1;transform:none}
+.xtip small{display:inline-block;font-size:11.5px;font-weight:800;background:#121413;color:var(--neon,#c8ff34);border-radius:999px;padding:3px 9px}
+.xtip b{display:block;margin-top:7px;font-size:15.5px;letter-spacing:-.01em;line-height:1.35}
+.xtip p{margin:4px 0 0;font-size:13.5px;color:var(--sub);line-height:1.45;word-break:keep-all}
+.xlist{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 16px;justify-content:center;opacity:.35;pointer-events:none;transition:opacity .3s}
+.xcard.ready .xlist{opacity:1;pointer-events:auto}
+.xlist button{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(17,19,18,.12);background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.xlist button[aria-pressed=true]{background:#121413;color:#fff;border-color:#121413}
+
+.xcard.solo .xstage,.xcard.solo .xlist{display:none}
+.xsolo{display:none}
+.xcard.solo .xsolo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:4px 24px 26px;overflow:auto}
+.xsimg{position:relative;aspect-ratio:4/3;border-radius:22px;background:#f4f5f3;display:grid;place-items:center;overflow:hidden}
+.xsimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.xsimg svg{width:60%;height:60%}
+.xsd{margin:0 0 14px;color:var(--sub);font-size:14.5px;line-height:1.6}
+.xsg{display:grid;gap:10px}
+.xs{border:1px solid rgba(17,19,18,.08);border-radius:18px;padding:12px 14px;background:#fafbf9}
+.xs small{display:inline-block;font-size:11.5px;font-weight:800;background:#121413;color:var(--neon,#c8ff34);border-radius:999px;padding:3px 9px}
+.xs b{display:block;margin-top:6px;font-size:16px}
+.xs p{margin:3px 0 0;font-size:13.5px;color:var(--sub)}
+@media(max-width:760px){.xcard.solo .xsolo{grid-template-columns:1fr;padding:4px 14px 18px;gap:14px}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body>
+<body data-page="product">
 <div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입이에요. 판매처, 가격, 구매자 수는 모두 예시 값이에요.</div>
 <header><div class="wrap hd">
   <a class="back" id="back" href="explore.html" aria-label="목록으로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></a>
@@ -87,6 +171,7 @@ details.specs dt{color:var(--mute);font-size:14px}details.specs dd{margin:0;font
 <div class="toast" id="toast"><span id="toastt">장바구니에 담았어요</span><a href="cart.html">장바구니 보기</a></div>
 
 <script src="data.js"></script>
+<script src="explode.js"></script>
 <script>
 {
 const D=DNW,$=id=>document.getElementById(id);
@@ -95,6 +180,17 @@ const p=D.byId(id)||D.P[0];
 const L=D.sellers(p),K=D.picks(p);
 const guide=D.store.get("guide",null);
 const sameCat=g=>g&&g.cat===p.cat&&(!g.sub||g.sub===p.sub);
+function fitSec(){
+  if(!sameCat(guide))return "";
+  const f=D.fitInfo(p,guide);if(!f)return "";
+  const C=2*Math.PI*44,chips=[...f.good.slice(0,3).map(t=>`<span class="ok">${t}</span>`),...f.bad.slice(0,2).map(t=>`<span class="no">${t}</span>`)].join("");
+  return `<section class="fitrow" aria-label="내 조건과의 적합도">
+    <div class="fitai"><span class="flab"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>AI 한 줄 요약</span>
+      <p>${D.fitLine(p,guide)}</p><div class="fchips">${chips}</div></div>
+    <div class="fitring"><div class="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(17,19,18,.09)" stroke-width="9"/><circle class="fg2" cx="50" cy="50" r="44" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f.score/100)).toFixed(1)}"/></svg><b>${f.score}<i>%</i></b></div>
+      <div class="frt"><small>내 조건 적합도</small><strong>${f.score>=90?"아주 잘 맞아요":f.score>=70?"잘 맞는 편이에요":f.score>=50?"조금 아쉬워요":"차이가 커요"}</strong></div></div>
+  </section>`;
+}
 const won=D.won;
 document.title=p.name+" · 판매처 비교";
 if(document.referrer.includes("explore.html")){$("back").addEventListener("click",e=>{e.preventDefault();history.back()})}
@@ -119,6 +215,7 @@ function tile(kind,s,label,num,why){
     <div class="nm sname">${D.sellerMark(s,"s")}${s.name}</div><div class="num">${num}</div><div class="why">${why}</div>
     <button data-add="${s.sid}">이 판매처로 담기</button></div>`;
 }
+const maxBuy=Math.max(...L.map(x=>x.buyers));const bestScore=Math.round(60+K.score(K.best)*38);
 const realLow=L.reduce((a,b)=>b.price<a.price?b:a);
 const feeTxt=s=>s.fee?`배송비 ${won(s.fee)}원`:"무료배송";
 const specChips=Object.entries(p.sp).slice(0,4).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join("");
@@ -126,7 +223,7 @@ const tierName=v=>v<40?"저사양":v<70?"중간 사양":"고사양";
 
 $("main").innerHTML=`
 <section class="top">
-  <div class="thumbimg">${D.thumb(p)}</div>
+  <div class="pvis"><div class="thumbimg">${D.thumb(p)}</div>${window.DNWX&&DNWX.has(p)?`<button class="specbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>상세 제원</button>`:""}</div>
   <div>
     <span class="cat">${D.catName(p)}</span>
     <h1>${p.name}</h1>
@@ -140,7 +237,9 @@ $("main").innerHTML=`
   </div>
 </section>
 
-<section class="ai" aria-label="AI 판매처 추천">
+${fitSec()}
+<section class="ai" aria-label="AI 판매처 추천" style="position:relative">
+  <div class="gauge-ring" style="position:absolute;right:28px;top:24px" title="AI 추천 점수"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="fg" cx="50" cy="50" r="42" fill="none" stroke-width="8" stroke-dasharray="${(2*Math.PI*42).toFixed(1)}" stroke-dashoffset="${(2*Math.PI*42*(1-bestScore/100)).toFixed(1)}"/></svg><b>${bestScore}<small>AI 추천 점수</small></b></div>
   <span class="lab">${spark} AI 판매처 추천</span>
   <h2>${headline()}</h2>
   <p class="sub">가격만 보지 않고 배송비, 도착일, 실제 구매자 수와 리뷰까지 함께 따져봤어요.</p>
@@ -152,7 +251,7 @@ $("main").innerHTML=`
 </section>
 
 <div class="sh"><h3>판매처<small>${L.length}곳 · 배송비 포함 최저가 순</small></h3>
-  <div class="legend"><span><i style="background:var(--ink)"></i>최저가</span><span><i style="background:#cfe1ff"></i>가장 빠른 배송</span><span><i style="background:#ffd9a8"></i>가장 많은 구매자</span></div></div>
+  <div class="legend"><span><i style="background:var(--neon)"></i>최저가</span><span><i style="background:var(--dark)"></i>가장 빠른 배송</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)"></i>가장 많은 구매자</span></div></div>
 <table class="sel">
   <thead><tr><th>판매처</th><th>판매가</th><th>배송일</th><th>구매자 수</th><th></th></tr></thead>
   <tbody>${L.map((s,i)=>`<tr class="${i===0?"first":""}">
@@ -160,7 +259,7 @@ $("main").innerHTML=`
       <div class="tags">${s===K.best?`<span class="badge b-best">AI 추천</span>`:""}${s===K.fast?`<span class="badge b-fast">가장 빠름</span>`:""}${s===K.trust?`<span class="badge b-trust">신뢰도 1위</span>`:""}</div></div></div></td>
     <td class="pr num">${s===K.low?`<span class="hl low">${won(s.total)}원</span>`:`<b>${won(s.total)}원</b>`}<small>${s.fee?`판매가 ${won(s.price)} + 배송비 ${won(s.fee)}`:"무료배송"}</small></td>
     <td class="num">${s.days===K.fast.days?`<span class="hl fast">${D.arrive(s.days,true)}</span>`:D.arrive(s.days,true)}</td>
-    <td class="num">${s===K.most?`<span class="hl most">${won(s.buyers)}명</span>`:won(s.buyers)+"명"}</td>
+    <td class="num">${s===K.most?`<span class="hl most">${won(s.buyers)}명</span>`:won(s.buyers)+"명"}<span class="buybar"><i style="width:${Math.round(s.buyers/maxBuy*100)}%"></i></span></td>
     <td class="c-act"><button class="add" data-add="${s.sid}">담기</button></td></tr>`).join("")}</tbody>
 </table>
 
@@ -170,6 +269,7 @@ $("main").innerHTML=`
 function paintCart(){const n=D.store.count(),b=$("cartn");b.textContent=n;b.style.display=n?"grid":"none"}
 let tt;
 document.addEventListener("click",e=>{
+  if(e.target.closest(".specbtn")){DNWX.open(p);return}
   const b=e.target.closest("[data-add]");if(!b)return;
   const s=L.find(x=>x.sid===b.dataset.add);
   D.store.add(p.id,s.sid,sameCat(guide)?guide:null);
@@ -180,5 +280,6 @@ document.addEventListener("click",e=>{
 paintCart();addEventListener("pageshow",paintCart);
 }
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

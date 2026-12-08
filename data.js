@@ -105,8 +105,8 @@ MS_S.forEach((s,i)=>MS_P.forEach((p,j)=>MS_C.forEach((c,k)=>{
     sp:{무게:`${s[3]}g`,센서:`광학 ${p[1]}`,폴링레이트:`${p[0].toLocaleString()}Hz`,연결:c[2]?"2.4GHz, 블루투스":"유선",모양:s[1]}});
 })));
 
-const THUMB={pc:"pc",laptop:"laptop",monitor:"monitor",keyboard:"keyboard",mouse:"mouse"};
-function thumb(p){const k=p.cat==="periph"?p.sub:p.cat;return THUMB[k]?`<img src="media/thumb_${THUMB[k]}.jpg" alt="" loading="lazy">`:icon(p)}
+const THUMB={pc:"pc",laptop:"laptop",monitor:"monitor",keyboard:"keyboard",mouse:"mouse",gpu:"gpu",cpu:"cpu",ram:"ram",ssd:"ssd"};
+function thumb(p){const k=p.cat==="periph"||p.cat==="part"?p.sub:p.cat;return THUMB[k]?`<img src="media/thumb_${THUMB[k]}.jpg" alt="" loading="lazy">`:icon(p)}
 function icon(p){
   const k=p.cat==="part"||p.cat==="periph"?p.sub:p.cat;
   const a={
@@ -239,5 +239,105 @@ function aiSummary(items){
 }
 
 function josa(w,a,b){const c=w.charCodeAt(w.length-1);const has=c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0;return w+(has?a:b)}
-window.DNW={sellerMark,josa,P,byId,icon,thumb,store,sellers,picks,trustScore,arrive,won,catName,aiSummary,itemLine};
+  
+/* ---------- 적합도 (내 조건 ↔ 제품) ---------- */
+const GK={pubg:2.4,fc:4.5,lol:7,ow:3.2,valo:6,lostark:3,maple:5,sudden:5.5,sc:6,mine:3.5,gta:2.8,diablo:2.6,bf6:2,cyber:1.3,mhw:1.1};
+const RESF={FHD:1,QHD:1.45,"4K":2.4};
+const USE_NEED={office:22,study:22,video:55,"3d":72};
+function needOf(a){
+  if(!a)return null;
+  if(a.cat==="pc"||a.cat==="laptop"||(a.cat==="part"&&(a.sub==="gpu"||a.sub==="cpu"))){
+    if(a.use==="game"){
+      const gs=a.games&&a.games.length?a.games:["lol"];
+      const hz=a.hz||60,rf=RESF[a.res||"FHD"];
+      return Math.min(100,Math.round(Math.max(...gs.map(g=>hz*rf/(GK[g]||3)))));
+    }
+    return USE_NEED[a.use]||null;
+  }
+  return null;
+}
+function fitInfo(p,a){
+  if(!a||!a.cat||p.cat!==a.cat)return null;
+  if((a.cat==="periph"||a.cat==="part")&&a.sub&&p.sub!==a.sub)return null;
+  let s=100;const good=[],bad=[];
+  const n=needOf(a);
+  if(n!=null){
+    if(p.perf<n){s-=Math.min(45,(n-p.perf)*1.3+10);bad.push("원하는 작업에 비해 성능이 조금 부족해요")}
+    else{s-=Math.min(8,(p.perf-n)*.2);good.push(p.perf-n>25?"성능이 조건보다 넉넉해요":"원하는 작업에 맞는 성능이에요")}
+  }
+  if(a.cat==="monitor"){
+    const o=["FHD","QHD","4K"];
+    if(a.size==="wide"){if(!p.wide){s-=16;bad.push("와이드 모니터가 아니에요")}else good.push("원하던 와이드 화면이에요")}
+    else if(a.size){if(p.inch<+a.size){s-=14;bad.push("원하는 크기보다 작아요")}else good.push(`${p.inch}인치로 크기가 맞아요`)}
+    if(a.res){const d=o.indexOf(a.res)-o.indexOf(p.res);if(d>0){s-=14*d;bad.push("원하는 화질보다 낮아요")}else good.push(`${p.res} 화질이에요`)}
+    if(a.hz){if(p.hz<a.hz){s-=Math.min(20,Math.round((a.hz-p.hz)/a.hz*40)+6);bad.push("원하는 부드러움보다 낮아요")}else good.push(`${p.hz}Hz로 부드러워요`)}
+    if(a.panel){if(!(p.panel||"").includes(a.panel)){s-=12;bad.push(`${a.panel} 패널이 아니에요`)}else good.push(`${a.panel} 패널이에요`)}
+    if(a.sync){if(!(p.sync==="module"||(a.sync==="compat"&&p.sync==="compat"))){s-=12;bad.push("화면 끊김 방지 기능이 없어요")}else good.push("화면 끊김 방지를 지원해요")}
+  }
+  if(a.cat==="laptop"&&a.lsize){const [lo,hi]=a.lsize.split("-").map(Number);if(p.inch<lo||p.inch>hi){s-=7;bad.push("화면 크기가 조건과 달라요")}else good.push("원하던 화면 크기예요")}
+  if(a.cat==="periph"){
+    if(a.use){const g=a.use==="game";if(g&&!p.uses.includes("게이밍")){s-=20;bad.push("게이밍용이 아니에요")}else if(!g&&!p.uses.some(u=>u==="사무용"||u==="학업용")){s-=14;bad.push("게이밍 특화 제품이에요")}else good.push(g?"게이밍용이에요":"사무·학업용으로 알맞아요")}
+    if(a.poll){if((p.poll||0)<a.poll){s-=12;bad.push("반응 속도가 조건보다 느려요")}else good.push("반응 속도가 빨라요")}
+    if(a.wl){if(!p.wl){s-=15;bad.push("무선이 아니에요")}else good.push("무선이에요")}
+  }
+  if(a.budget&&a.budget!=="any"){
+    const [lo,hi]=a.budget.split("-").map(Number);
+    if(p.price>hi){s-=Math.min(30,Math.round((p.price-hi)/hi*60)+8);bad.push("예산보다 비싸요")}else good.push("예산 안이에요")}
+  return {score:Math.max(12,Math.min(99,Math.round(s))),good,bad,need:n};
+}
+function fitLine(p,a){
+  const f=fitInfo(p,a);if(!f)return "";
+  if(f.score>=90)return `내 조건에 거의 딱 맞아요. ${f.good.slice(0,2).join(", ")}.`;
+  if(f.score>=70)return f.bad.length?`대부분 맞아요. 다만 ${f.bad[0]}.`:`조건에 잘 맞아요. ${f.good.slice(0,2).join(", ")}.`;
+  return `조건과 차이가 있어요. ${f.bad.slice(0,2).join(", ")}.`;
+}
+
+/* ---------- 사양을 쉬운 말로 ---------- */
+const num=(v,re)=>{const m=String(v).replace(/,/g,"").match(re);return m?parseFloat(m[1]):null};
+function specSay(k,v,p){
+  v=String(v||"");
+  switch(k){
+    case"CPU":{const c=num(v,/(\d+)코어/);return c?`${c}코어라 여러 작업을 동시에 해도 버벅이지 않아요`:/HX|X3D|울트라9|i9/.test(v)?"고사양 게임·작업용 빠른 두뇌예요":"일상 작업과 게임을 무난하게 처리해요"}
+    case"그래픽":if(/내장/.test(v))return "문서·영상 시청엔 충분, 게임은 가벼운 것만";
+      if(/5050|5060(?! Ti)/.test(v))return "대부분 게임을 FHD로 부드럽게 돌려요";
+      if(/5060 Ti|5070(?! Ti)/.test(v))return "QHD 게임도 높은 옵션으로 즐겨요";
+      return "4K·고주사율 게임까지 여유로워요";
+    case"메모리":{const g=num(v,/(\d+)GB/);if(/GDDR/.test(v))return g>=16?"고화질 게임 텍스처도 넉넉히 담아요":"FHD~QHD 게임에 알맞은 용량이에요";return g>=64?"무거운 3D·영상 작업도 넉넉해요":g>=32?"영상 편집까지 여유 있어요":"웹서핑·게임을 동시에 해도 무난해요"}
+    case"저장장치":case"용량":{const t=/TB/.test(v)?num(v,/(\d+)TB/)*1000:num(v,/(\d+)GB/);if(/×/.test(v))return "두 개를 같이 꽂아 더 빠르게 동작해요";return t>=2000?"사진·영상·게임을 걱정 없이 담아요":t>=1000?"게임 10개 정도는 넉넉히 설치해요":"게임 몇 개 설치하면 금방 차요"}
+    case"파워":return /골드|플래티넘/.test(v)?"전기를 효율 좋게, 안정적으로 공급해요":"사양에 맞는 전기를 공급해요";
+    case"권장파워":return `이 정도 파워가 있는 PC에 달아야 해요`;
+    case"화면":return /OLED/.test(v)?"검은색이 진하고 색이 아주 선명해요":(num(v,/(\d+)Hz/)||60)>=144?"움직임이 부드러운 게이밍 화면이에요":"문서·영상용 기본 화면이에요";
+    case"무게":{const w=num(v,/([\d.]+)kg/);if(w!=null)return w<1.5?"가방에 넣고 매일 들고 다니기 좋아요":w<2.1?"가끔 들고 다닐 만해요":"주로 책상에 두고 쓰기 좋아요";const g=num(v,/(\d+)g/);return g<=60?"초경량이라 손목 힘 없이 빠르게 움직여요":"적당한 무게감으로 안정적이에요"}
+    case"배터리":{const h=num(v,/(\d+)시간/);return h>=14?"충전기 없이 하루 종일 써요":h>=8?"반나절 정도 버텨요":"충전기를 꽂고 쓰는 게 좋아요"}
+    case"크기":return /커브드/.test(v)?"좌우로 넓게 감싸서 몰입감이 좋아요":(num(v,/(\d+)인치/)||24)>=32?"크고 시원하게 보여요":(num(v,/(\d+)인치/)||24)>=27?"가장 많이 쓰는 인기 크기예요":"책상이 좁아도 괜찮아요";
+    case"해상도":return /4K/.test(v)?"글씨까지 아주 선명해요":/UW/.test(v)?"옆으로 넓어 창을 여러 개 띄우기 좋아요":/QHD/.test(v)?"27인치에서 가장 선명하고 인기 많아요":"가장 흔한 기본 화질이에요";
+    case"주사율":{const h=num(v,/(\d+)Hz/);return h>=240?"FPS 게임도 잔상 없이 아주 부드러워요":h>=144?"게임 움직임이 부드러워요":"문서·영상용으로 충분해요"}
+    case"패널":return /OLED/.test(v)?"완벽한 검은색과 빠른 반응":/IPS/.test(v)?"어느 각도에서 봐도 색이 같아요":"검은색이 진해 영화 보기 좋아요";
+    case"끊김방지":return /모듈/.test(v)?"낮은 프레임에서도 매끄러워요":/호환/.test(v)?"게임 중 화면 찢어짐을 막아줘요":"게임 중 화면이 찢어질 수 있어요";
+    case"응답속도":return (num(v,/([\d.]+)ms/)||5)<=1?"잔상이 거의 없어요":"일반 작업엔 충분해요";
+    case"단자":return /USB-C/.test(v)?"노트북을 선 하나로 연결·충전해요":"PC·콘솔을 바로 연결해요";
+    case"키캡":return /PBT/.test(v)?"번들거림이 적고 오래가요":"가볍고 매끈한 촉감이에요";
+    case"스위치":return /저소음/.test(v)?"조용해서 사무실에서도 편해요":/자석/.test(v)?"누르는 깊이를 조절해 게임 입력이 가장 빨라요":/갈축/.test(v)?"살짝 걸리는 손맛이 있어요":"부드럽게 쑥 들어가요";
+    case"연결":return /블루투스/.test(v)?"선 없이 여러 기기에 번갈아 연결해요":/2\.4/.test(v)?"무선이지만 끊김이 적어요":"선으로 연결해 끊김이 없어요";
+    case"배열":return /풀배열/.test(v)?"숫자 키패드까지 다 있어요":/텐키리스/.test(v)?"숫자패드를 빼서 마우스 공간이 넓어요":"작고 깔끔해 책상이 넓어 보여요";
+    case"폴링레이트":{const h=num(v,/([\d]+)Hz/);return `1초에 ${h?h.toLocaleString():""}번 입력을 보내요`}
+    case"센서":return "작은 손 움직임도 정확하게 읽어요";
+    case"버튼":return /광/.test(v)?"클릭이 빠르고 오래 써도 고장이 적어요":"엄지 버튼으로 앞·뒤 이동이 편해요";
+    case"모양":return /인체공학/.test(v)?"손목이 편하게 감싸는 모양이에요":/초경량/.test(v)?"가벼워서 빠르게 움직여요":"양손 누구나 잡기 편해요";
+    case"코어·스레드":return "여러 일을 나눠서 동시에 처리해요";
+    case"최대클럭":return "순간 속도가 빨라 게임 프레임이 올라가요";
+    case"읽기":return "게임·프로그램을 빠르게 열어요";
+    case"쓰기":return "큰 파일도 빠르게 저장해요";
+    case"길이":return "케이스에 들어가는 길이인지 꼭 확인해요";
+    case"소켓":return "메인보드 소켓과 같아야 꽂을 수 있어요";
+    case"내장그래픽":return "그래픽카드 없이도 화면이 나와요";
+    case"속도":return "높을수록 데이터를 빨리 주고받아요";
+    case"타이밍":return "숫자가 낮을수록 반응이 빨라요";
+    case"인터페이스":return /5\.0/.test(v)?"가장 빠른 최신 규격이에요":"대부분 메인보드에 맞는 빠른 규격이에요";
+    case"특징":return /DLSS|FSR/.test(v)?"AI로 프레임을 더 끌어올려요":"";
+  }
+  return "";
+}
+
+window.DNW={fitInfo,fitLine,needOf,specSay,sellerMark,josa,P,byId,icon,thumb,store,sellers,picks,trustScore,arrive,won,catName,aiSummary,itemLine};
 })();

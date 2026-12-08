@@ -46,6 +46,24 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 .btn2{border:0;background:var(--field);color:var(--ink);font-weight:500;border-radius:12px;padding:0 16px;height:44px;white-space:nowrap}
 .btn2:hover{filter:brightness(.97)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gbox{position:relative}
+.guide{position:relative;z-index:6}
+.gbox button.chip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit}
+.gbox button.chip svg{opacity:.55;transition:transform .2s}
+.gbox button.chip[aria-expanded=true] svg{transform:rotate(180deg)}
+.cpop{position:absolute;z-index:20;padding:14px;border-radius:22px;animation:cpop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.cpop .ch{display:flex;align-items:baseline;gap:8px;padding:2px 4px 10px}
+.cpop .ch b{font-size:15px}
+.cpop .ch small{font-size:12.5px;color:var(--mute)}
+.cpop .co{display:flex;flex-wrap:wrap;gap:6px}
+.cpop .co.col{flex-direction:column;flex-wrap:nowrap}
+.cpop .ci{border:1px solid transparent;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:1px}
+.cpop .co:not(.col) .ci{border-radius:999px;padding:0 14px;height:36px;justify-content:center}
+.cpop .ci small{font-size:12.5px;font-weight:400;color:var(--mute)}
+.cpop .crm{margin-top:10px;width:100%;height:40px;border-radius:999px;border:1px dashed rgba(17,19,18,.2);background:none;color:var(--sub);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.cpop .crm:hover{border-color:var(--warn);color:var(--warn)}
+.cpop .cn{margin:0;color:var(--sub);font-size:14px;padding:0 4px 4px}
 .chip{background:rgba(255,255,255,.18);color:#fff!important;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500;color:var(--blueInk)}
 .gact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
@@ -93,6 +111,36 @@ body.cmp .card.picked{box-shadow:0 0 0 3px var(--blue),0 0 24px 4px color-mix(in
 body.cmp .pick{display:grid}
 .picked .pick{background:var(--blue);border-color:var(--blue)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 16px;color:var(--sub)}
+/* 호버 시 카드 안에서 정보 전환 */
+.card .cfront{display:flex;flex-direction:column;gap:8px;transition:opacity .28s ease}
+.card .cflip{position:absolute;inset:0;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s ease;overflow:hidden}
+.card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s!important}
+.card.flip{transform:scale(1.06)!important;z-index:6}
+.card.flip .cfront,.card.flip>.badge{opacity:0}
+.card.flip .cflip{opacity:1;transition-delay:.14s}
+@media (prefers-reduced-motion:reduce){.card.flip{transform:none!important}}
+.fhd{display:flex;align-items:flex-start;gap:10px}
+.fhd .psum{flex:1;font-size:16.5px}
+.cflip .gauge{margin-top:0}
+.cflip .fps{margin-top:0;gap:4px;display:flex!important;flex-direction:row!important;flex-wrap:wrap}
+.cflip .fps span{font-size:12px;padding:3px 8px}
+.cflip .gauge .nl{margin-top:4px;font-size:12.5px}
+.cflip .specs dt,.cflip .specs dd{line-height:1.45}
+.cflip .specs{font-size:13px;gap:2px 10px;flex:1;min-height:0;align-content:start;overflow:hidden}
+.cflip .specs dd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fgo{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+.fgo i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--neon,#c8ff34);color:#121a00}
+.gbar{position:relative;height:10px;border-radius:999px;background:rgba(17,19,18,.1);margin:7px 0 5px}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#2a2f2b}
+.gbar .need{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--warn);transform:translateX(-50%)}
+.gl.sc{font-size:11.5px}
+.card .price{color:#e5202e!important}
+.card .price small{color:#e5202e!important;opacity:.8}
+.fit{display:inline-flex;align-items:baseline;gap:1px;background:none;color:#111312;font-family:var(--num,inherit);font-weight:700;font-size:18px;line-height:1;white-space:nowrap;
+  text-shadow:0 0 6px rgba(200,255,52,.95),0 0 14px rgba(200,255,52,.8),0 0 26px rgba(180,240,0,.55)}
+.fit b{font-size:34px;font-weight:700;letter-spacing:-.035em}
+.fit small{font-family:"Noto Sans KR",sans-serif;font-size:11.5px;font-weight:700;margin-left:4px;color:#3a403c;text-shadow:none}
+.fit.sm{font-size:13px}.fit.sm b{font-size:21px}
 .pop{position:fixed;z-index:40;width:300px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px rgba(0,20,60,.16);padding:18px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .pop.on{opacity:1;transform:none}
 .pop.sheet{pointer-events:auto;left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto;max-height:75vh;overflow:auto}
@@ -161,14 +209,21 @@ body.cmp .pick{display:grid}
 .ctab tbody th{color:var(--mute);font-weight:500;white-space:nowrap;width:110px}
 .ctab td.win{color:var(--blueInk);font-weight:700}
 .ctab td.win::after{content:" 우세";font-size:12px;background:var(--blue2);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.seg{display:flex;padding:4px;border-radius:999px;background:rgba(17,19,18,.06);gap:2px;margin-right:6px}
+.seg button{height:36px;padding:0 16px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer}
+.seg button[aria-pressed=true]{background:#121413;color:#fff}
+.ctab td.ez b{display:block;font-weight:700;color:var(--ink);background:var(--neon,#c8ff34);border-radius:12px;padding:6px 10px;line-height:1.4;width:fit-content}
+.ctab td.ez small{display:block;color:var(--mute);font-size:12.5px;margin-top:6px;padding-left:2px}
+.ctab table.easy tbody th{color:var(--ink);font-weight:700}
 .ctab .thn{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
 @media(max-width:760px){.gbox{grid-template-columns:1fr}.gact{justify-content:flex-start}.hdnav{display:none}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:8px;border-radius:16px}.badge{top:14px;left:14px}.pick{top:14px;right:14px}.cname{font-size:15px}.ckey{font-size:13px}.price{font-size:17px}.mb{padding:16px 18px 8px}.mf{padding:10px 18px 16px}.opts.two{grid-template-columns:1fr}.logo{font-size:17px}}
-@media(max-width:400px){.grid{grid-template-columns:1fr}}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body>
+<body data-page="explore">
 <div class="note">다나와 PC 카테고리 리디자인 컨셉 · 비공식 학생 프로토타입이에요. 상품명, 가격, 프레임 수치는 모두 예시 값이에요.</div>
 <header><div class="wrap hd">
   <a class="back" href="index.html" aria-label="처음으로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></a><a class="logo" href="index.html"><img src="media/danawa-logo.png" alt="danawa"><span>PC 탐색</span></a>
@@ -208,7 +263,7 @@ body.cmp .pick{display:grid}
 </div></div>
 
 <div class="ov" id="cov"><div class="modal wide" role="dialog" aria-modal="true" aria-label="제품 비교">
-  <div class="mh"><strong style="flex:1;font-size:19px;padding-left:8px">제품 비교</strong><button class="ib" id="cclose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="mh"><strong style="flex:1;font-size:19px;padding-left:8px">제품 비교</strong><div class="seg" role="group" aria-label="비교 방식"><button data-m="detail" aria-pressed="true">상세 비교</button><button data-m="easy" aria-pressed="false">쉬운 비교</button></div><button class="ib" id="cclose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="ctab" id="ctab"></div>
 </div></div>
 
@@ -334,15 +389,87 @@ function renderGrid(){
       reason=j.ok?`<div class="reason">${j.why}</div>`:`<div class="reason no">${j.bad}</div>`;
     }
     const pi=S.cmp.picks.indexOf(p.id);
+    const fit=a?DNW.fitInfo(p,a):null;
     return `<article class="card ${S.top===p?"topcard":""}" tabindex="0" data-id="${p.id}">
-      <div class="thumb">${thumb(p)}</div>${badge}<span class="pick">${pi>=0?pi+1:""}</span>
+      <div class="cfront"><div class="thumb">${thumb(p)}</div>${badge}
       <div class="cname">${p.name}</div>
       <div class="ckey">${p.key}</div>${reason}
-      <div class="mini" aria-hidden="true"><i style="width:${p.perf}%"></i></div>
-      <div class="cfoot"><span class="price">${priceTxt(p.price)}<small>원</small></span><span class="tier">${tierName(p.perf)}</span></div>
+      <div class="cfoot"><span class="price">${priceTxt(p.price)}<small>원</small></span>${fit?`<span class="fit" title="내 조건과 맞는 정도"><b>${fit.score}</b>%<small>적합</small></span>`:""}</div></div>
+      <span class="pick">${pi>=0?pi+1:""}</span><div class="cflip" aria-hidden="true"></div>
     </article>`}).join("")+(total>L.length?`<button class="more2" id="more2">상품 더 보기 <span>${L.length} / ${total}</span></button>`:"");
   paintCmp();
 }
+/* 조건 칩 → 아래로 열리는 작은 카드에서 바로 바꾸기 */
+const ED_NAME={cat:"제품 종류",use:"용도",games:"하는 게임",size:"모니터 크기",lsize:"화면 크기",res:"선명도",hz:"주사율",panel:"패널",sync:"화면 끊김 방지",wl:"연결 방식",poll:"반응 속도",budget:"예산",sub:"종류"};
+function edKeys(a){
+  const ks=steps(a).map(id=>STEP[id].k);
+  if(a.cat==="monitor")ks.push("panel","sync");
+  if(a.cat==="periph")ks.push("wl","poll");
+  return [...new Set(ks)].filter(k=>k!=="cat");
+}
+function edOpts(k,a){
+  const pick=id=>STEP[id].o;
+  switch(k){
+    case"cat":return pick("cat");
+    case"sub":return a.cat==="periph"?pick("ptype"):pick("ktype");
+    case"use":return a.cat==="monitor"?pick("muse"):a.cat==="periph"?pick("puse"):pick("use");
+    case"size":return pick("msize");
+    case"lsize":return pick("lsize");
+    case"res":return pick("res");
+    case"hz":return pick("hz");
+    case"panel":return [["IPS","IPS 패널","어느 각도에서 봐도 같은 색"],["OLED","OLED 패널","완벽한 검은색, 빠른 반응"]];
+    case"sync":return [["compat","G-SYNC 호환","지포스·라데온 모두 지원"],["module","G-SYNC 정품 모듈","낮은 프레임에서도 매끄럽게"]];
+    case"wl":return [["1","무선만","선 없이 깔끔하게"]];
+    case"poll":return [["1000","1,000Hz 이상","일반 게이밍"],["4000","4,000Hz 이상","빠른 반응"],["8000","8,000Hz 이상","FPS 고수용"]];
+    case"budget":return budOpts(a);
+  }
+  return [];
+}
+function openEd(k){
+  const a=S.guide,pop=$("cpop"),chip=document.querySelector(`.gbox .chip[data-k="${CSS.escape(k)}"]`)||document.querySelector('.gbox .chip[data-k="+"]');
+  if(!a||!pop||!chip){S.ed=null;return}
+  S.ed=k;
+  document.querySelectorAll(".gbox .chip").forEach(c=>c.setAttribute("aria-expanded",c.dataset.k===k));
+  let h="";
+  if(k==="+"){
+    const have=new Set(Object.keys(a).filter(x=>a[x]!=null&&a[x]!==""&&!(Array.isArray(a[x])&&!a[x].length)));
+    const free=edKeys(a).filter(x=>!have.has(x)&&x!=="sub");
+    h=`<div class="ch"><b>조건 추가</b></div>`+(free.length?`<div class="co">${free.map(x=>`<button class="ci" data-open="${x}">${ED_NAME[x]||x}</button>`).join("")}</div>`:`<p class="cn">더 추가할 수 있는 조건이 없어요.</p>`);
+  }else if(k==="games"){
+    const sel=a.games||[];
+    h=`<div class="ch"><b>하는 게임</b><small>여러 개 고를 수 있어요</small></div><div class="co">${GAMES.map(([v,t])=>`<button class="ci" data-g="${v}" aria-pressed="${sel.includes(v)}">${t}</button>`).join("")}</div>`;
+  }else{
+    const cur=String(a[k]);
+    h=`<div class="ch"><b>${ED_NAME[k]||"조건"}</b>${k==="cat"?`<small>바꾸면 다른 조건은 초기화돼요</small>`:""}</div><div class="co col">${edOpts(k,a).map(([v,t,d])=>`<button class="ci" data-v="${v}" aria-pressed="${cur===String(v)}"><span>${t}</span>${d?`<small>${d}</small>`:""}</button>`).join("")}</div>`;
+  }
+  if(k!=="cat"&&k!=="+")h+=`<button class="crm" data-rm="${k}">이 조건 빼기</button>`;
+  pop.innerHTML=h;pop.hidden=false;
+  const box=pop.offsetParent.getBoundingClientRect(),r=chip.getBoundingClientRect();
+  const w=Math.min(k==="games"?420:300,box.width-24);
+  pop.style.width=w+"px";
+  pop.style.left=Math.max(12,Math.min(r.left-box.left,box.width-w-12))+"px";
+  pop.style.top=(r.bottom-box.top+10)+"px";
+}
+function closeEd(){S.ed=null;const p=$("cpop");if(p)p.hidden=true;document.querySelectorAll(".gbox .chip").forEach(c=>c.setAttribute("aria-expanded","false"))}
+function applyEd(){DNW.store.set("guide",S.guide);renderAll()}
+document.addEventListener("click",e=>{
+  const chip=e.target.closest(".gbox .chip[data-k]");
+  if(chip){e.stopPropagation();S.ed===chip.dataset.k?closeEd():openEd(chip.dataset.k);return}
+  const pop=e.target.closest("#cpop");
+  if(!pop){if(S.ed)closeEd();return}
+  const a=S.guide,k=S.ed,b=e.target.closest("button");if(!b)return;
+  if(b.dataset.open){S.ed=b.dataset.open;renderGuideBox();return}
+  if(b.dataset.rm){const r=b.dataset.rm;if(r==="games")delete a.games;else delete a[r];if(r==="use"){delete a.games;delete a.res;delete a.hz}S.ed=null;applyEd();return}
+  if(b.dataset.g){const g=b.dataset.g,L=a.games||[];a.games=L.includes(g)?L.filter(x=>x!==g):[...L,g];if(!a.games.length)delete a.games;if(a.games&&a.use!=="game"&&(a.cat==="pc"||a.cat==="laptop"))a.use="game";if(!a.games)S.ed=null;applyEd();return}
+  if(b.dataset.v!=null){
+    let v=b.dataset.v;if(k==="hz"||k==="poll"||k==="wl")v=+v;
+    if(k==="cat"){S.guide={cat:v,budget:"any"};S.cat=v}
+    else{a[k]=v;if(k==="use"&&v!=="game")delete a.games}
+    S.ed=null;applyEd();
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.ed)closeEd()});
+addEventListener("resize",()=>{if(S.ed)openEd(S.ed)});
 function renderGuideBox(){
   const a=S.guide;
   if(!a){
@@ -351,25 +478,28 @@ function renderGuideBox(){
     return;
   }
   const c=[];
-  c.push(CATS.find(x=>x[0]===a.cat)[1]+(a.sub?` · ${SUBN[a.sub]}`:""));
+  const push=(k,t)=>c.push([k,t]);
+  push("cat",CATS.find(x=>x[0]===a.cat)[1]+(a.sub?` · ${SUBN[a.sub]}`:""));
   const UN={office:"사무용",study:"학업용",video:"영상 작업",["3d"]:"3D 작업",game:"게이밍"};
-  if(a.use)c.push(UN[a.use]);
-  (a.games||[]).forEach(g=>c.push(gName(g)));
-  if(a.size)c.push(a.size==="wide"?"와이드":`${a.size}인치 이상`);
-  if(a.lsize)c.push({"13-14":"14인치","15-16":"15~16인치","17-19":"17인치 이상"}[a.lsize]);
-  if(a.res)c.push(RESN[a.res]);
-  if(a.hz)c.push(`${a.hz}Hz`);
-  if(a.panel)c.push(`${a.panel} 패널`);
-  if(a.sync)c.push(a.sync==="module"?"G-SYNC 모듈":"G-SYNC 호환");
-  if(a.wl)c.push("무선");
-  if(a.poll)c.push(`폴링레이트 ${a.poll.toLocaleString()}Hz 이상`);
-  if(a.budget&&a.budget!=="any")c.push(BUD_LABEL[a.budget]);
+  if(a.use)push("use",UN[a.use]);
+  (a.games||[]).forEach(g=>push("games",gName(g)));
+  if(a.size)push("size",a.size==="wide"?"와이드":`${a.size}인치 이상`);
+  if(a.lsize)push("lsize",{"13-14":"14인치","15-16":"15~16인치","17-19":"17인치 이상"}[a.lsize]);
+  if(a.res)push("res",RESN[a.res]);
+  if(a.hz)push("hz",`${a.hz}Hz`);
+  if(a.panel)push("panel",`${a.panel} 패널`);
+  if(a.sync)push("sync",a.sync==="module"?"G-SYNC 모듈":"G-SYNC 호환");
+  if(a.wl)push("wl","무선");
+  if(a.poll)push("poll",`폴링레이트 ${a.poll.toLocaleString()}Hz 이상`);
+  if(a.budget&&a.budget!=="any")push("budget",BUD_LABEL[a.budget]||a.budget);
   const ok=P.filter(p=>{const j=judge(p,a);return j&&j.ok}).length;
-  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. 카드에 마우스를 올리면 사양을 쉽게 풀어서 보여드려요.</p><div class="chips">${c.map(x=>`<span class="chip">${x}</span>`).join("")}</div>`;
-  $("gact").innerHTML=`<button class="btn2" id="reset">조건 지우기</button><button class="cta" id="start">조건 수정</button>`;
+  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. 카드에 마우스를 올리면 사양을 쉽게 풀어서 보여드려요.</p><div class="chips">${c.map(([k,x])=>`<button class="chip" data-k="${k}" aria-expanded="${S.ed===k}" aria-haspopup="true">${x}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`).join("")}<button class="chip add" data-k="+" aria-expanded="${S.ed==="+"}">+ 조건 추가</button></div><div class="cpop" id="cpop" role="dialog" aria-label="조건 바꾸기" hidden></div>`;
+  if(S.ed)openEd(S.ed);
+  $("gact").innerHTML=`<button class="btn2" id="reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>조건 지우기</button>`;
 }
 
 const canHover=matchMedia("(hover:hover)").matches;
+document.addEventListener("click",e=>{const b=e.target.closest("#cov .seg button");if(!b)return;S.cmpMode=b.dataset.m;openCompare()});
 const pop=$("pop");
 function popHTML(p){
   const a=S.guide,n=a&&inCat(p,a)?need(a):null;
@@ -381,10 +511,34 @@ function popHTML(p){
   return `<div class="ptop"><div class="psum">${p.sum}</div><div class="pdesc">${p.desc}</div>
     <div class="tags">${p.uses.map(u=>`<span class="tag">#${u}</span>`).join("")}</div>
     <div class="gauge"><div class="gl"><span>${gl}</span><b>${tierName(p.perf)} · ${p.perf}점</b></div>
-    <div class="gt"><span class="knob" style="left:${p.perf}%"></span>${n!=null?`<span class="need" style="left:${n}%"></span>`:""}</div>
+    <div class="gbar"><i style="width:${p.perf}%"></i>${n!=null?`<span class="need" style="left:${n}%"></span>`:""}</div>
     <div class="gl"><span>저사양</span><span>중간</span><span>고사양</span></div>${n!=null?`<div class="nl"><i></i>내 조건 ${n}점 <span>${p.perf>=n?"· 충분해요":"· "+(n-p.perf)+"점 부족해요"}</span></div>`:""}</div>${fp}</div>
     <dl class="specs">${Object.entries(p.sp).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
 }
+function flipHTML(p){
+  const a=S.guide,n=a&&inCat(p,a)?need(a):null,f=a?DNW.fitInfo(p,a):null;
+  const gl=p.cat==="monitor"?"화면 등급":p.cat==="periph"?"기능 등급":"성능";
+  const fp=gamesFps(p)?(()=>{
+    const gs=a&&a.games&&a.games.length&&inCat(p,a)?a.games.slice(0,2):["lol","pubg"];
+    const res=a&&a.res&&inCat(p,a)?a.res:"FHD";
+    return `<div class="fps">${gs.map(g=>`<span>${gName(g)} <b>${fpsOf(p,g,res)}fps</b></span>`).join("")}</div>`})():"";
+  const sp=Object.entries(p.sp).slice(0,4);
+  return `<div class="fhd"><div class="psum">${p.sum}</div>${f?`<span class="fit sm"><b>${f.score}</b>%</span>`:""}</div>
+    <div class="gauge"><div class="gl"><span>${gl}</span><b>${tierName(p.perf)} · ${p.perf}점</b></div>
+    <div class="gbar"><i style="width:${p.perf}%"></i>${n!=null?`<span class="need" style="left:${n}%"></span>`:""}</div>
+    <div class="gl sc"><span>저사양</span><span>중간</span><span>고사양</span></div>${n!=null?`<div class="nl"><i></i>내 조건 ${n}점 <span>${p.perf>=n?"· 충분해요":"· "+(n-p.perf)+"점 부족해요"}</span></div>`:""}${f&&n==null?`<div class="nl"><i></i>내 조건 <span>· ${f.bad.length?f.bad[0]:"모두 맞아요"}</span></div>`:""}</div>${fp}
+    <dl class="specs">${sp.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <div class="fgo"><span>판매처·가격 비교</span><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></div>`;
+}
+let flipT=0;
+function flipOn(card){
+  if(document.body.classList.contains("cmp"))return;
+  const p=P.find(x=>x.id===card.dataset.id);if(!p)return;
+  const fl=card.querySelector(".cflip");
+  if(!fl.dataset.done){fl.innerHTML=flipHTML(p);fl.dataset.done=1}
+  card.classList.add("flip");
+}
+function flipOff(card){card.classList.remove("flip")}
 function showPop(card){
   const p=P.find(x=>x.id===card.dataset.id);
   pop.innerHTML=popHTML(p);
@@ -437,6 +591,52 @@ function togglePick(id){
   }
   paintCmp();
 }
+/* 쉬운 비교: 항목별로 가장 좋은 제품 칸에만 쉬운 말 */
+const EZ_NUM=(re,mul)=>v=>{const m=String(v).replace(/,/g,"").match(re);return m?parseFloat(m[1])*(mul&&mul(v)||1):null};
+const EASY={
+  "CPU":{by:"perf",say:"계산이 가장 빨라요"},
+  "그래픽":{by:"perf",say:"게임 화면을 가장 부드럽게 그려요"},
+  "메모리":{f:EZ_NUM(/(\d+)GB/),say:"동시에 가장 많은 작업을 할 수 있어요"},
+  "저장장치":{f:EZ_NUM(/(\d+)(TB|GB)/,v=>/TB/.test(v)?1000:1),say:"사진·게임을 가장 많이 담을 수 있어요"},
+  "용량":{f:EZ_NUM(/(\d+)(TB|GB)/,v=>/TB/.test(v)?1000:1),say:"가장 많이 담을 수 있어요"},
+  "파워":{f:EZ_NUM(/(\d+)W/),say:"전기를 가장 여유 있게 공급해요"},
+  "화면":{f:EZ_NUM(/(\d+)Hz/),say:"화면이 가장 부드러워요"},
+  "무게":{f:v=>{const k=String(v).match(/([\d.]+)kg/);if(k)return -parseFloat(k[1]);const g=String(v).match(/(\d+)g/);return g?-parseFloat(g[1]):null},say:"가장 가벼워서 들고 다니기 좋아요"},
+  "배터리":{f:EZ_NUM(/(\d+)시간/),say:"충전 없이 가장 오래 써요"},
+  "크기":{f:EZ_NUM(/(\d+)인치/),say:"화면이 가장 커요"},
+  "해상도":{f:v=>/4K/.test(v)?3:/UWQHD|QHD/.test(v)?2:1,say:"가장 선명해요"},
+  "주사율":{f:EZ_NUM(/(\d+)Hz/),say:"움직임이 가장 부드러워요"},
+  "패널":{f:v=>/OLED/.test(v)?3:/IPS/.test(v)?2:1,say:"색과 검은색 표현이 가장 좋아요"},
+  "끊김방지":{f:v=>/모듈/.test(v)?2:/호환/.test(v)?1:0,say:"게임 중 화면 끊김이 가장 적어요"},
+  "응답속도":{f:v=>{const m=String(v).match(/([\d.]+)ms/);return m?-parseFloat(m[1]):null},say:"잔상이 가장 적어요"},
+  "폴링레이트":{f:EZ_NUM(/(\d+)Hz/),say:"입력이 가장 빨리 전달돼요"},
+  "센서":{f:EZ_NUM(/(\d+)DPI/),say:"손 움직임을 가장 정밀하게 읽어요"},
+  "연결":{f:v=>(/블루투스/.test(v)?1:0)+(/2\.4/.test(v)?1:0)+(/유선/.test(v)?0.5:0),say:"가장 다양하게 연결돼요"},
+  "키캡":{f:v=>/이중사출/.test(v)?2:/PBT/.test(v)?1:0,say:"가장 오래 써도 글자가 안 지워져요"},
+  "코어·스레드":{f:EZ_NUM(/(\d+)코어/),say:"여러 일을 가장 잘 나눠서 해요"},
+  "최대클럭":{f:EZ_NUM(/([\d.]+)GHz/),say:"순간 속도가 가장 빨라요"},
+  "읽기":{f:EZ_NUM(/(\d+)MB/),say:"프로그램을 가장 빨리 열어요"},
+  "쓰기":{f:EZ_NUM(/(\d+)MB/),say:"파일을 가장 빨리 저장해요"},
+  "권장파워":{f:v=>{const m=String(v).match(/(\d+)W/);return m?-parseFloat(m[1]):null},say:"전기를 가장 적게 써요"}
+};
+const EZ_LABEL={"CPU":"CPU (두뇌)","그래픽":"그래픽카드","메모리":"메모리","저장장치":"저장 공간","화면":"화면","무게":"무게","배터리":"배터리","크기":"크기","해상도":"선명도","주사율":"부드러움","패널":"패널","끊김방지":"화면 끊김 방지","응답속도":"잔상","폴링레이트":"반응 속도","센서":"센서","연결":"연결","파워":"파워"};
+function easyRows(L){
+  const rows=[];
+  const winners=(vals)=>{if(vals.some(v=>v==null))return [];const m=Math.max(...vals);const w=vals.map((v,i)=>v===m?i:-1).filter(i=>i>=0);return w.length===vals.length?[]:w};
+  const wp=winners(L.map(p=>-p.price));
+  rows.push(["가격",L.map((p,i)=>wp.includes(i)?{say:"가장 저렴해요",v:priceTxt(p.price)+"원"}:{v:priceTxt(p.price)+"원"})]);
+  const wf=winners(L.map(p=>p.perf));
+  rows.push([L[0].cat==="monitor"?"화면 등급":"전체 성능",L.map((p,i)=>wf.includes(i)?{say:L[0].cat==="monitor"?"화면 품질이 가장 좋아요":"가장 여유로운 성능이에요",v:`${tierName(p.perf)} · ${p.perf}점`}:{v:`${tierName(p.perf)} · ${p.perf}점`})]);
+  const keys=[];L.forEach(p=>Object.keys(p.sp).forEach(k=>{if(!keys.includes(k))keys.push(k)}));
+  keys.forEach(k=>{
+    const vals=L.map(p=>p.sp[k]||"없음"),cfg=EASY[k];
+    let w=[];
+    if(cfg){const nums=cfg.by==="perf"?L.map(p=>p.sp[k]?p.perf:null):L.map(p=>p.sp[k]?cfg.f(p.sp[k]):null);w=new Set(vals).size>1?winners(nums):[]}
+    rows.push([EZ_LABEL[k]||k,vals.map((v,i)=>w.includes(i)?{say:cfg.say,v}:{v})]);
+  });
+  return rows;
+}
+S.cmpMode="detail";
 function openCompare(){
   const L=S.cmp.picks.map(id=>P.find(x=>x.id===id));
   const a=S.guide;
@@ -462,7 +662,10 @@ function openCompare(){
     let w=-1;
     if(num&&num.every(v=>v!=null)){const m=Math.max(...num);if(num.filter(v=>v===m).length===1)w=num.indexOf(m)}
     return `<tr><th scope="row">${k}</th>${vals.map((v,i)=>`<td class="${i===w?"win":""}">${v}</td>`).join("")}</tr>`}).join("");
-  $("ctab").innerHTML=`<table><thead><tr><th></th>${L.map(p=>`<th>${p.name}<span class="thn">${p.sum}</span></th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+  const head=`<thead><tr><th></th>${L.map(p=>`<th>${p.name}<span class="thn">${p.sum}</span></th>`).join("")}</tr></thead>`;
+  const ez=easyRows(L).map(([k,cells])=>`<tr><th scope="row">${k}</th>${cells.map(c=>c.say?`<td class="ez"><b>${c.say}</b><small>${c.v}</small></td>`:`<td>${c.v}</td>`).join("")}</tr>`).join("");
+  $("ctab").innerHTML=`<table class="${S.cmpMode==="easy"?"easy":""}">${head}<tbody>${S.cmpMode==="easy"?ez:body}</tbody></table>`;
+  document.querySelectorAll("#cov .seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.cmpMode));
   $("cov").classList.add("on");
 }
 
@@ -566,9 +769,10 @@ document.addEventListener("click",e=>{
   }else if(pop.classList.contains("sheet")&&!e.target.closest("#pop"))pop.classList.remove("on","sheet");
 });
 const grid=$("grid");
-grid.addEventListener("mouseover",e=>{if(!canHover)return;const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))showPop(c)});
-grid.addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))hidePop()});
-grid.addEventListener("focusin",e=>{const c=e.target.closest(".card");if(c&&canHover)showPop(c)});
+grid.addEventListener("mouseover",e=>{if(!canHover)return;const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))flipOn(c)});
+grid.addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))flipOff(c)});
+grid.addEventListener("focusin",e=>{const c=e.target.closest(".card");if(c&&canHover)flipOn(c)});
+grid.addEventListener("focusout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))flipOff(c)});
 grid.addEventListener("focusout",hidePop);
 grid.addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(S.cmp.on)togglePick(c.dataset.id);else location.href="product.html?id="+c.dataset.id}});
 addEventListener("scroll",()=>{if(!pop.classList.contains("sheet"))hidePop()},{passive:true});
@@ -607,5 +811,6 @@ renderAll();
 addEventListener("pageshow",paintCart);
 }
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

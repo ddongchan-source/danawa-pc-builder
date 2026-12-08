@@ -171,8 +171,9 @@ a{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.home h1,.home p.lead,.cat,.textlink{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body>
+<body data-page="index">
 
 <section class="view home on" id="home">
   <a class="brand" href="#" aria-label="다나와"><img src="media/danawa-logo.png" alt="danawa"><span>PC 구성하기</span></a>
@@ -651,5 +652,6 @@ function route(){const h=location.hash.slice(1);if(C[h]){if(K!==h||!$("build").c
 addEventListener("hashchange",route);route();
 }
 </script>
+<script src="ui.js"></script>
 </body>
 </html>
