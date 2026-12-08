@@ -111,6 +111,18 @@ body.cmp .card.picked{box-shadow:0 0 0 3px var(--blue),0 0 24px 4px color-mix(in
 body.cmp .pick{display:grid}
 .picked .pick{background:var(--blue);border-color:var(--blue)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 16px;color:var(--sub)}
+
+/* 터치 펼침 카드 */
+.cflip .fview{display:none!important}
+.grid{grid-auto-flow:row dense}
+.card.tflip{grid-column:1/-1;transform:none!important;z-index:2;animation:tflip .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes tflip{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:none}}
+.card.tflip .cfront{display:none}
+.card.tflip .cflip{position:static;opacity:1;pointer-events:auto;padding:8px 6px 4px;transition:none}
+.card.tflip .cflip .specs{overflow:visible}
+.card.tflip .fgo{display:none}
+.card.tflip .fview{display:flex!important;width:100%;height:var(--h-m,48px)!important;margin-top:4px;font-size:15.5px!important;gap:8px}
+.card.tflip .fhd .psum{font-size:17px}
 /* 호버 시 카드 안에서 정보 전환 */
 .card .cfront{display:flex;flex-direction:column;gap:8px;transition:opacity .28s ease}
 .card .cflip{position:absolute;inset:0;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s ease;overflow:hidden}
@@ -493,7 +505,7 @@ function renderGuideBox(){
   if(a.poll)push("poll",`폴링레이트 ${a.poll.toLocaleString()}Hz 이상`);
   if(a.budget&&a.budget!=="any")push("budget",BUD_LABEL[a.budget]||a.budget);
   const ok=P.filter(p=>{const j=judge(p,a);return j&&j.ok}).length;
-  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. 카드에 마우스를 올리면 사양을 쉽게 풀어서 보여드려요.</p><div class="chips">${c.map(([k,x])=>`<button class="chip" data-k="${k}" aria-expanded="${S.ed===k}" aria-haspopup="true">${x}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`).join("")}<button class="chip add" data-k="+" aria-expanded="${S.ed==="+"}">+ 조건 추가</button></div><div class="cpop" id="cpop" role="dialog" aria-label="조건 바꾸기" hidden></div>`;
+  $("gtext").innerHTML=`<h1>조건에 맞는 제품이 ${ok}개 있어요</h1><p>${document.body.classList.contains("from-builder")?`방금 구성한 ${({pc:"조립 PC",laptop:"노트북",monitor:"모니터",keyboard:"키보드",mouse:"마우스"})[a.from]||"제품"} 조건으로 찾았어요. `:""}조건을 충족한 제품부터 보여드리고 있어요. ${matchMedia("(hover:hover)").matches?"카드에 마우스를 올리면":"카드를 누르면"} 사양을 쉽게 풀어서 보여드려요.</p><div class="chips">${c.map(([k,x])=>`<button class="chip" data-k="${k}" aria-expanded="${S.ed===k}" aria-haspopup="true">${x}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>`).join("")}<button class="chip add" data-k="+" aria-expanded="${S.ed==="+"}">+ 조건 추가</button></div><div class="cpop" id="cpop" role="dialog" aria-label="조건 바꾸기" hidden></div>`;
   if(S.ed)openEd(S.ed);
   $("gact").innerHTML=`<button class="btn2" id="reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>조건 지우기</button>`;
 }
@@ -528,6 +540,7 @@ function flipHTML(p){
     <div class="gbar"><i style="width:${p.perf}%"></i>${n!=null?`<span class="need" style="left:${n}%"></span>`:""}</div>
     <div class="gl sc"><span>저사양</span><span>중간</span><span>고사양</span></div>${n!=null?`<div class="nl"><i></i>내 조건 ${n}점 <span>${p.perf>=n?"· 충분해요":"· "+(n-p.perf)+"점 부족해요"}</span></div>`:""}${f&&n==null?`<div class="nl"><i></i>내 조건 <span>· ${f.bad.length?f.bad[0]:"모두 맞아요"}</span></div>`:""}</div>${fp}
     <dl class="specs">${sp.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <button class="cta fview" type="button" data-detail="${p.id}">제품 보기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
     <div class="fgo"><span>판매처·가격 비교</span><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></div>`;
 }
 let flipT=0;
@@ -539,6 +552,14 @@ function flipOn(card){
   card.classList.add("flip");
 }
 function flipOff(card){card.classList.remove("flip")}
+/* 터치: 카드를 눌러 그 자리에서 사양 카드로 바꾸고, 아래에 제품 보기 버튼 */
+function tapFlip(card){
+  const open=card.classList.contains("tflip");
+  document.querySelectorAll(".card.tflip").forEach(c=>c.classList.remove("tflip","flip"));
+  if(open)return;
+  flipOn(card);card.classList.add("tflip");
+  requestAnimationFrame(()=>{const r=card.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)card.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+}
 function showPop(card){
   const p=P.find(x=>x.id===card.dataset.id);
   pop.innerHTML=popHTML(p);
@@ -764,7 +785,7 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".card");
   if(c){
     if(S.cmp.on){togglePick(c.dataset.id);return}
-    if(!canHover){showSheet(c);return}
+    if(!canHover){tapFlip(c);return}
     location.href="product.html?id="+c.dataset.id;return;
   }else if(pop.classList.contains("sheet")&&!e.target.closest("#pop"))pop.classList.remove("on","sheet");
 });

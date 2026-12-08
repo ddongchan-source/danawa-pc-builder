@@ -397,7 +397,8 @@ h1,h2,h3,.gbox p,.lead{word-break:keep-all}
   .card .cfoot{flex-wrap:wrap;gap:2px 8px}
   .card .fit b{font-size:26px}
   .cpop{max-width:calc(100vw - 48px)}
-  .tray{left:10px!important;right:10px!important;bottom:10px!important;transform:none!important;width:auto!important}
+  .tray{left:10px!important;right:10px!important;bottom:10px!important;width:auto!important;transform:translateY(140%)!important}
+  .tray.on{transform:none!important}
   /* 비교 */
   #cov .modal{max-height:calc(100vh - 24px)}
   #cov .mh{flex-wrap:wrap;row-gap:8px}
